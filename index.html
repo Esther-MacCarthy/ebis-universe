@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EBIS Universe | Spatial Gate</title>
 
-  <!-- Tailwind CSS for crisp responsive layout & HUD styling -->
+  <!-- Tailwind CSS for styling overlay states smoothly -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Google Font: Montserrat -->
@@ -16,7 +16,7 @@
     rel="stylesheet"
   />
 
-  <!-- Three.js 3D Engine -->
+  <!-- Three.js 3D Engine & OrbitControls -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
@@ -36,7 +36,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #030408;
+      background-color: #020306;
       color: #f8fafc;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -48,7 +48,6 @@
       width: 100%;
       height: 100%;
       z-index: 0;
-      background: radial-gradient(circle at 50% 50%, #090c18 0%, #030408 75%, #010204 100%);
       touch-action: none;
     }
 
@@ -58,1510 +57,736 @@
       height: 100%;
     }
 
-    /* Glassmorphism HUD styling */
-    .glass-panel {
-      background: rgba(8, 11, 22, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    /* Cinematic Heavy Fog Shroud Overlay on Open */
+    #fog-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      transition: opacity 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(18, 22, 34, 0.15) 0%, rgba(3, 4, 8, 0.94) 80%),
+        linear-gradient(180deg, rgba(8, 9, 14, 0.72) 0%, rgba(2, 3, 5, 0.98) 100%);
     }
 
-    /* Pulse ring on the Gate Entry button */
-    @keyframes gatePulse {
-      0%, 100% {
-        box-shadow: 0 0 24px rgba(56, 189, 248, 0.35), inset 0 0 14px rgba(168, 85, 247, 0.25);
-        transform: scale(1);
-      }
-      50% {
-        box-shadow: 0 0 42px rgba(56, 189, 248, 0.65), inset 0 0 22px rgba(168, 85, 247, 0.45);
-        transform: scale(1.03);
-      }
+    @keyframes fogDrift {
+      0%, 100% { transform: translate3d(-2%, -1%, 0) scale(1.05); }
+      50% { transform: translate3d(2%, 1.5%, 0) scale(1.1); }
     }
 
-    .gate-cta-pulse {
-      animation: gatePulse 3s ease-in-out infinite;
+    .fog-mist-layer {
+      position: absolute;
+      inset: -15%;
+      background:
+        radial-gradient(ellipse at 25% 30%, rgba(148, 163, 184, 0.16), transparent 50%),
+        radial-gradient(ellipse at 75% 65%, rgba(110, 100, 90, 0.12), transparent 55%);
+      filter: blur(35px);
+      animation: fogDrift 13s ease-in-out infinite;
     }
 
-    /* Smooth fade transitions */
+    /* Smooth CSS utility animations */
     .fade-layer {
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.55s ease;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.7s ease;
     }
 
     .layer-hidden {
-      opacity: 0;
-      pointer-events: none;
+      opacity: 0 !important;
+      pointer-events: none !important;
       visibility: hidden;
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
-    /* Planet hover tooltip */
-    #planet-tooltip {
-      transition: opacity 0.22s ease, transform 0.22s ease;
+    /* Pure Cinematic: Transparent scroll indicator and overlays */
+    .invisible-hitbox {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* Merch Sliding Drawer (Access is subtle & hidden to preserve pristine look) */
+    .drawer-panel {
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      background: rgba(4, 6, 12, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: -15px 0 35px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Red Moon Glow Anim */
+    @keyframes redMoonPulse {
+      0%, 100% { box-shadow: 0 0 32px rgba(239, 68, 68, 0.38), 0 0 64px rgba(245, 158, 11, 0.15); transform: scale(1); }
+      50% { box-shadow: 0 0 54px rgba(239, 68, 68, 0.65), 0 0 92px rgba(245, 158, 11, 0.28); transform: scale(1.04); }
+    }
+    .red-moon-pulsing {
+      animation: redMoonPulse 4s ease-in-out infinite;
     }
   </style>
 </head>
 <body>
-  <!-- Fullscreen 3D Cosmic Stage -->
-  <main id="cosmic-stage" aria-label="EBIS Universe Interactive 3D Space">
+  <main id="cosmic-stage" aria-label="EBIS Universe Interactive 3D Cosmic Space">
     <div id="webgl-mount" class="absolute inset-0 w-full h-full"></div>
 
-    <!-- Top Minimal HUD Bar -->
-    <header class="relative z-20 w-full px-4 sm:px-7 pt-4 sm:pt-6 flex items-center justify-between gap-3 pointer-events-none">
-      <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
-        <span id="status-indicator" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#38bdf8]"></span>
-        <div>
-          <h1 class="text-xs sm:text-sm md:text-base font-bold tracking-[0.18em] uppercase text-white">
-            EBIS Universe
-          </h1>
-          <p id="stage-subtitle" class="text-[10px] sm:text-xs text-slate-300/80 tracking-wide">
-            Spatial Gate • Awaiting Activation
+    <!-- Atmospheric Fog Veil -->
+    <div id="fog-veil">
+      <div class="fog-mist-layer"></div>
+    </div>
+
+    <!-- AUDIO TOGGLE (Minimalist & out of view, appears briefly on focus or tap) -->
+    <button
+      id="btn-sfx-toggle"
+      type="button"
+      class="fixed top-6 right-6 z-30 px-3.5 py-2 rounded-xl bg-black/40 hover:bg-black/60 border border-white/10 text-[10px] tracking-widest font-semibold uppercase opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-300"
+    >
+      🔊 Sound
+    </button>
+
+    <!-- SECTION 1: Drifting Heavy Fog - Interactive Trigger -->
+    <section
+      id="overlay-fog-clear"
+      class="fade-layer absolute inset-0 z-10 flex flex-col items-center justify-center px-4"
+    >
+      <div class="relative flex flex-col items-center justify-center text-center cursor-pointer pointer-events-auto" id="hitbox-clear-fog">
+        <!-- Giant, Faint Logo Mark Hidden in Shroud -->
+        <h1 class="text-7xl sm:text-9xl font-extrabold tracking-[0.24em] text-white/[0.03] select-none uppercase">
+          EBIS
+        </h1>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <p class="text-xs sm:text-sm font-light tracking-[0.34em] text-slate-300/40 uppercase animate-pulse">
+            [ TAP TO CLEAR FOG ]
           </p>
         </div>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2 pointer-events-auto">
-        <button
-          id="btn-reset-view"
-          type="button"
-          class="hidden glass-panel hover:bg-white/10 active:scale-95 text-slate-200 text-xs font-semibold tracking-wider uppercase px-3.5 py-2.5 rounded-xl transition cursor-pointer"
-        >
-          Reset View
-        </button>
-        <button
-          id="btn-replay-gate"
-          type="button"
-          class="hidden glass-panel hover:bg-cyan-500/20 active:scale-95 text-cyan-200 text-xs font-semibold tracking-wider uppercase px-3.5 py-2.5 rounded-xl border border-cyan-400/30 transition cursor-pointer"
-        >
-          Replay Gate
-        </button>
-      </div>
-    </header>
-
-    <!-- Stage 1 Overlay: Enter Spatial Gate CTA -->
+    <!-- SECTION 2: Glowing Red Moon & Gate Threshold -->
     <section
-      id="gate-entry-overlay"
-      class="fade-layer absolute inset-0 z-10 flex flex-col items-center justify-end pb-14 sm:pb-20 px-4 pointer-events-none"
+      id="overlay-red-moon"
+      class="fade-layer layer-hidden absolute inset-0 z-10 flex flex-col items-center justify-center px-4"
     >
-      <div class="text-center max-w-md pointer-events-auto">
-        <p class="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-cyan-300/90 font-semibold mb-2">
-          Dimensional Threshold Ready
-        </p>
+      <div class="flex flex-col items-center text-center">
         <button
-          id="btn-open-gate"
+          id="btn-activate-gate"
           type="button"
-          class="gate-cta-pulse glass-panel px-7 sm:px-9 py-4 rounded-2xl border border-cyan-400/50 text-white font-bold text-xs sm:text-sm tracking-[0.22em] uppercase hover:bg-cyan-500/20 transition cursor-pointer"
-        >
-          Open Spatial Gate
-        </button>
-        <p class="mt-3 text-[11px] text-slate-400">
-          Click the portal or button to enter the 7-World Arc
+          aria-label="Ignite spatial gate via the red moon"
+          class="red-moon-pulsing w-28 h-28 sm:w-34 sm:h-34 rounded-full bg-gradient-to-br from-amber-500 via-red-600 to-red-950 border border-red-500/25 transition hover:scale-105 cursor-pointer outline-none"
+        ></button>
+        <h2 class="mt-5 text-4xl sm:text-6xl font-extrabold tracking-[0.3em] text-white/[0.04] select-none uppercase">
+          EBIS
+        </h2>
+        <p class="mt-2 text-[10px] uppercase tracking-[0.28em] text-red-400/50">
+          Activating spatial gate...
         </p>
       </div>
     </section>
 
-    <!-- Floating Hover Tooltip for Planets -->
+    <!-- SECTION 3: Merch, Stickers & Payouts Panel (Access via invisible gestures, overlay sidebar) -->
     <div
-      id="planet-tooltip"
-      class="pointer-events-none fixed z-20 opacity-0 -translate-x-1/2 -translate-y-full px-3.5 py-2 rounded-xl glass-panel text-center"
-      style="left: 0; top: 0;"
-    >
-      <div id="tooltip-world-tag" class="text-[9px] uppercase tracking-[0.2em] text-cyan-300 font-semibold">
-        World 01
-      </div>
-      <div id="tooltip-world-name" class="text-xs sm:text-sm font-bold text-white tracking-wide">
-        Ignis Core
-      </div>
-      <div class="text-[10px] text-slate-300/80 mt-0.5">Click to reveal world &amp; watch</div>
-    </div>
-
-    <!-- Orb Preview Banner (Shown briefly while the Christmas Orb becomes transparent & displays characters) -->
-    <div
-      id="orb-preview-banner"
-      class="fade-layer layer-hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-lg glass-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3"
-    >
-      <div class="text-center sm:text-left">
-        <div id="orb-banner-sub" class="text-[10px] uppercase tracking-[0.22em] text-cyan-300 font-semibold">
-          Orb Core Illuminated • World Characters
-        </div>
-        <div id="orb-banner-title" class="text-sm sm:text-base font-bold text-white mt-0.5">
-          World 01 — Ignis Guardians
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          id="btn-watch-now"
-          type="button"
-          class="px-4 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-200 border border-cyan-400/40 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
-        >
-          Watch Now
-        </button>
-        <button
-          id="btn-cancel-orb"
-          type="button"
-          class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold uppercase tracking-wider transition cursor-pointer"
-        >
-          Back
-        </button>
-      </div>
-    </div>
-
-    <!-- In-Site YouTube Theater Modal (Opens without leaving the website) -->
-    <div
-      id="youtube-theater-modal"
-      class="fade-layer layer-hidden fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/80 backdrop-blur-md"
+      id="merch-drawer"
+      class="drawer-panel fixed top-0 right-0 bottom-0 z-40 w-full max-w-sm sm:max-w-md translate-x-full flex flex-col p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="theater-title"
     >
-      <div class="w-full max-w-4xl glass-panel rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
-        <!-- Modal Header -->
-        <div class="px-5 py-4 sm:px-6 flex items-center justify-between gap-4 border-b border-white/10">
-          <div class="flex items-center gap-3 min-w-0">
-            <span id="theater-planet-dot" class="w-3.5 h-3.5 rounded-full shrink-0 bg-cyan-400"></span>
-            <div class="truncate">
-              <div id="theater-subtitle" class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-semibold">
-                World 01 Transmission
-              </div>
-              <h2 id="theater-title" class="text-sm sm:text-lg font-bold text-white truncate">
-                Ignis — Volcanic Realm
-              </h2>
-            </div>
+      <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+        <div>
+          <span class="text-[9px] uppercase tracking-[0.2em] font-bold text-amber-500">PROVISIONS</span>
+          <h3 class="text-lg font-bold text-white tracking-wide uppercase">EBIS Provisions & Merch</h3>
+        </div>
+        <button
+          id="btn-close-merch"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-[10px] font-bold uppercase tracking-widest text-slate-300 cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+
+      <!-- Merch Inventory & PayPal/Stripe Checkout Links -->
+      <div class="flex-1 space-y-4 pr-1">
+        <!-- Sticker Pack Item -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-white tracking-wide uppercase">EBIS Cosmic Sticker Pack</h4>
+            <p class="text-xs text-slate-400">Vinyl, weatherproof holographic stickers</p>
+            <div class="text-xs font-semibold text-amber-400">$12 USD • Cards / PayPal / Cash App</div>
           </div>
-
-          <button
-            id="btn-close-theater"
-            type="button"
-            class="shrink-0 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          <!-- REPLACE HERE WITH YOUR REAL STRIPE/PAYPAL PAYMENT LINKS -->
+          <a
+            href="https://www.paypal.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/35 border border-amber-500/30 text-amber-200 text-[10px] font-bold uppercase tracking-wider transition shrink-0"
           >
-            ✕ Return to Universe
-          </button>
+            Buy ↗
+          </a>
         </div>
 
-        <!-- Responsive 16:9 YouTube Embed Container -->
-        <div class="relative w-full aspect-video bg-black">
-          <iframe
-            id="youtube-iframe"
-            class="absolute inset-0 w-full h-full border-0"
-            src=""
-            title="EBIS Universe World Video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
-        </div>
-
-        <!-- Modal Footer with Quick World Switcher Pills -->
-        <div class="px-5 py-3.5 sm:px-6 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400">Jump to another world orb:</span>
-          <div id="theater-world-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        <!-- Anthology Book Item -->
+        <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-white tracking-wide uppercase">Volume 1: The Stories Arc</h4>
+            <p class="text-xs text-slate-400">Collector's edition hardcover</p>
+            <div class="text-xs font-semibold text-amber-400">$35 USD • Cards / PayPal / Cash App</div>
+          </div>
+          <!-- REPLACE HERE WITH YOUR REAL STRIPE/PAYPAL PAYMENT LINKS -->
+          <a
+            href="https://www.paypal.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/35 border border-amber-500/30 text-amber-200 text-[10px] font-bold uppercase tracking-wider transition shrink-0"
+          >
+            Buy ↗
+          </a>
         </div>
       </div>
+
+      <div class="mt-8 border-t border-white/10 pt-4 text-center">
+        <p class="text-[9px] text-slate-500 uppercase tracking-widest">
+          Secure payouts powered by Stripe &amp; PayPal
+        </p>
+      </div>
     </div>
+
+    <!-- MERCH DRAWER TOGGLE (Strictly minimal, hidden in corner to preserve view) -->
+    <button
+      id="btn-open-merch"
+      type="button"
+      class="fixed bottom-6 right-6 z-20 w-10 h-10 rounded-full bg-black/40 border border-white/10 flex items-center justify-center opacity-40 hover:opacity-100 transition duration-300"
+      aria-label="Open merchandise store"
+    >
+      <span class="text-[10px] text-amber-300">🛒</span>
+    </button>
   </main>
 
   <script>
     /**
-     * ============================================================================
-     *  EASY CONFIGURATION: EDIT YOUR 7 WORLDS & YOUTUBE LINKS HERE
-     * ============================================================================
-     *  To connect your own YouTube videos later:
-     *  1. Find the 11-character YouTube Video ID in your YouTube URL
-     *     (for example, in https://www.youtube.com/watch?v=dQw4w9WgXcQ,
-     *      the video ID is "dQw4w9WgXcQ").
-     *  2. Replace the `youtubeId` value below for each of the 7 planets.
-     *  3. You can also rename `name`, `subtitle`, and `charactersLabel`.
+     * SOUND & AUDIO EFFECTS (Built-in synthesizer logic using Web Audio API)
      */
-    const WORLDS_CONFIG = [
-      {
-        id: 1,
-        name: 'Ignis Realm',
-        subtitle: 'World 01 • Volcanic Core',
-        charactersLabel: 'Pyro Twins & Ember Sprite',
-        youtubeId: 'ysz5S6PUM-U', // <-- Replace with your World 1 YouTube Video ID
-        themeHex: '#ff4518',
-        glowHex: '#ff6a33',
-        type: 'volcanic',
-        pos: [-7.6, -2.55, -1.2],
-        radius: 0.72,
-        characters: [
-          { color: '#ff9e44', visor: '#fff3b0', shape: 'horns', offset: [-0.2, -0.05, 0.05], scale: 0.34 },
-          { color: '#ff3b1f', visor: '#ffd166', shape: 'halo',  offset: [0.22, 0.08, -0.05], scale: 0.30 }
-        ]
-      },
-      {
-        id: 2,
-        name: 'Ares Dunes',
-        subtitle: 'World 02 • Crimson Desert',
-        charactersLabel: 'Dune Strider & Sol Bot',
-        youtubeId: 'jNQXAC9IVRw', // <-- Replace with your World 2 YouTube Video ID
-        themeHex: '#e67e22',
-        glowHex: '#ff9f43',
-        type: 'desert',
-        pos: [-5.35, 0.35, -0.6],
-        radius: 0.82,
-        characters: [
-          { color: '#f6ad55', visor: '#1a202c', shape: 'crest', offset: [-0.18, 0.02, 0.05], scale: 0.36 },
-          { color: '#dd6b20', visor: '#fefcbf', shape: 'ears',  offset: [0.22, -0.06, -0.04], scale: 0.31 }
-        ]
-      },
-      {
-        id: 3,
-        name: 'Solis Prime',
-        subtitle: 'World 03 • Golden Corona',
-        charactersLabel: 'Luminara & Ray',
-        youtubeId: 'aqz-KE-bpKQ', // <-- Replace with your World 3 YouTube Video ID
-        themeHex: '#e5d429',
-        glowHex: '#fff066',
-        type: 'solar',
-        pos: [-2.85, 2.25, 0.0],
-        radius: 0.84,
-        characters: [
-          { color: '#fef08a', visor: '#713f12', shape: 'crown', offset: [0.0, 0.06, 0.05], scale: 0.40 },
-          { color: '#eab308', visor: '#ffffff', shape: 'halo',  offset: [0.25, -0.1, -0.05], scale: 0.28 }
-        ]
-      },
-      {
-        id: 4,
-        name: 'Viridis Oasis',
-        subtitle: 'World 04 • Emerald Nexus',
-        charactersLabel: 'Verdant Guardian & Flora',
-        youtubeId: 'LXb3EKWsInQ', // <-- Replace with your World 4 (Top Center) YouTube Video ID
-        themeHex: '#1ed788',
-        glowHex: '#4ade80',
-        type: 'emerald',
-        pos: [0.0, 3.05, 0.2],
-        radius: 1.02,
-        characters: [
-          { color: '#34d399', visor: '#064e3b', shape: 'horns', offset: [-0.24, 0.04, 0.06], scale: 0.42 },
-          { color: '#a7f3d0', visor: '#022c22', shape: 'crown', offset: [0.24, 0.02, -0.04], scale: 0.38 },
-          { color: '#10b981', visor: '#ecfdf5', shape: 'halo',  offset: [0.0, -0.22, 0.1], scale: 0.30 }
-        ]
-      },
-      {
-        id: 5,
-        name: 'Aqua Terra',
-        subtitle: 'World 05 • Oceanic Sphere',
-        charactersLabel: 'Tide Walker & Aero',
-        youtubeId: 'ScMzIvxBSi4', // <-- Replace with your World 5 YouTube Video ID
-        themeHex: '#2b8cff',
-        glowHex: '#60a5fa',
-        type: 'ocean',
-        pos: [2.85, 2.25, 0.0],
-        radius: 0.86,
-        characters: [
-          { color: '#60a5fa', visor: '#eff6ff', shape: 'ears',  offset: [-0.2, 0.04, 0.05], scale: 0.37 },
-          { color: '#38bdf8', visor: '#0c4a6e', shape: 'crest', offset: [0.22, -0.05, -0.05], scale: 0.33 }
-        ]
-      },
-      {
-        id: 6,
-        name: 'Indigo Gas Giant',
-        subtitle: 'World 06 • Cobalt Storm',
-        charactersLabel: 'Nebula Knight & Pulse',
-        youtubeId: 'tgbNymZ7vqY', // <-- Replace with your World 6 YouTube Video ID
-        themeHex: '#3c4fe0',
-        glowHex: '#6366f1',
-        type: 'banded',
-        pos: [5.35, 0.35, -0.6],
-        radius: 0.85,
-        characters: [
-          { color: '#818cf8', visor: '#eef2ff', shape: 'crest', offset: [-0.18, 0.05, 0.05], scale: 0.37 },
-          { color: '#4f46e5', visor: '#c7d2fe', shape: 'halo',  offset: [0.22, -0.06, -0.04], scale: 0.32 }
-        ]
-      },
-      {
-        id: 7,
-        name: 'Violacea Mystic',
-        subtitle: 'World 07 • Amethyst Void',
-        charactersLabel: 'Astral Seer & Echo',
-        youtubeId: 'M7lc1UVf-VE', // <-- Replace with your World 7 YouTube Video ID
-        themeHex: '#8344f7',
-        glowHex: '#a855f7',
-        type: 'violet',
-        pos: [7.6, -2.55, -1.2],
-        radius: 0.90,
-        characters: [
-          { color: '#c084fc', visor: '#faf5ff', shape: 'crown', offset: [-0.2, 0.04, 0.05], scale: 0.38 },
-          { color: '#9333ea', visor: '#f3e8ff', shape: 'horns', offset: [0.22, -0.05, -0.04], scale: 0.34 }
-        ]
+    const AudioEngine = (() => {
+      let ctx = null;
+      let muted = true;
+
+      function getContext() {
+        if (muted) return null;
+        if (!ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) ctx = new AudioContextClass();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
       }
-    ];
+
+      function synthesize(freq, shape, startVol, endVol, duration) {
+        const audio = getContext();
+        if (!audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = shape;
+        osc.frequency.setValueAtTime(freq, audio.currentTime);
+        gain.gain.setValueAtTime(0.001, audio.currentTime);
+        gain.gain.linearRampToValueAtTime(startVol, audio.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(endVol, audio.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + duration + 0.05);
+      }
+
+      return {
+        playClear: () => {
+          const audio = getContext();
+          if (!audio) return;
+          // Soft ambient wind noise synthesis for fog disperse
+          const bufferSize = audio.sampleRate * 1.5;
+          const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin((i / bufferSize) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env * 0.12;
+          }
+          const noise = audio.createBufferSource();
+          noise.buffer = buffer;
+          const filter = audio.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(200, audio.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(550, audio.currentTime + 1.2);
+          const gain = audio.createGain();
+          gain.gain.setValueAtTime(0.01, audio.currentTime);
+          gain.gain.linearRampToValueAtTime(0.2, audio.currentTime + 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 1.4);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audio.destination);
+          noise.start();
+        },
+        playGateChime: () => {
+          [146.83, 220.0, 293.66].forEach((f, i) => {
+            synthesize(f, i === 0 ? 'triangle' : 'sine', 0.05 / (i + 1), 0.001, 1.4);
+          });
+        },
+        playHover: () => synthesize(528, 'sine', 0.02, 0.001, 0.15),
+        playSelect: () => synthesize(660, 'sine', 0.05, 0.001, 0.25),
+        toggle() {
+          muted = !muted;
+          return muted;
+        }
+      };
+    })();
 
     /**
-     * Main Application Controller for EBIS Universe | Spatial Gate
+     * CELSTIAL World Links & Playlist Configuration
      */
-    (function initEBISUniverse() {
-      const $ = (id) => document.getElementById(id);
+    const CELESTIAL_WORLDS = [
+      { id: 'red', name: 'Antoinette', color: '#ff4518', glow: '#ff6a33', pos: [-7.6, -2.55, -1.2], r: 0.76, type: 'rocky', playlist: 'https://www.youtube.com' },
+      { id: 'orange', name: 'The Champion', color: '#e67e22', glow: '#ff9f43', pos: [-5.35, 0.35, -0.6], r: 0.82, type: 'desert', playlist: 'https://www.youtube.com' },
+      { id: 'yellow', name: 'TBW', color: '#e5d429', glow: '#fff066', pos: [-2.85, 2.25, 0.0], r: 0.84, type: 'rocky', playlist: 'https://www.youtube.com' },
+      { id: 'green', name: 'Viridis Arc', color: '#1ed788', glow: '#4ade80', pos: [0.0, 3.05, 0.2], r: 1.0, type: 'emerald', playlist: 'https://www.youtube.com' },
+      { id: 'blue', name: 'HON', color: '#2b8cff', glow: '#60a5fa', pos: [2.85, 2.25, 0.0], r: 0.86, type: 'ocean', playlist: 'https://www.youtube.com' },
+      { id: 'indigo', name: 'Willow', color: '#3c4fe0', glow: '#6366f1', pos: [5.35, 0.35, -0.6], r: 0.85, type: 'banded', playlist: 'https://www.youtube.com' },
+      { id: 'violet', name: 'Lucky', color: '#8344f7', glow: '#a855f7', pos: [7.6, -2.55, -1.2], r: 0.90, type: 'mystic', playlist: 'https://www.youtube.com' },
+      
+      // Sun (Anchor Tip) & Hidden Off-Screen Nodes
+      { id: 'sun', name: 'Sun', color: '#e07116', glow: '#f97316', pos: [10.2, 3.55, -4.5], r: 1.6, type: 'solar', playlist: 'https://www.youtube.com' },
+      { id: 'naomi', name: 'Naomi', color: '#ec4899', glow: '#f43f5e', pos: [0.0, 9.85, -2.5], r: 0.8, type: 'ocean', playlist: 'https://www.youtube.com' },
+      { id: 'earth', name: 'Earth', color: '#10b981', glow: '#3b82f6', pos: [0.0, -11.0, 2.3], r: 0.95, type: 'ocean', playlist: 'https://www.youtube.com' }
+    ];
 
-      const stageEl = $('cosmic-stage');
-      const webglMount = $('webgl-mount');
-      const gateEntryOverlay = $('gate-entry-overlay');
-      const btnOpenGate = $('btn-open-gate');
-      const btnReplayGate = $('btn-replay-gate');
-      const btnResetView = $('btn-reset-view');
-      const stageSubtitle = $('stage-subtitle');
-      const statusIndicator = $('status-indicator');
+    (function init3DEngine() {
+      const stageEl = document.getElementById('cosmic-stage');
+      const webglMount = document.getElementById('webgl-mount');
+      const fogVeil = document.getElementById('fog-veil');
+      const overlayFogClear = document.getElementById('overlay-fog-clear');
+      const overlayRedMoon = document.getElementById('overlay-red-moon');
+      const hitboxClearFog = document.getElementById('hitbox-clear-fog');
+      const btnActivateGate = document.getElementById('btn-activate-gate');
+      const btnSfxToggle = document.getElementById('btn-sfx-toggle');
+      const btnOpenMerch = document.getElementById('btn-open-merch');
+      const btnCloseMerch = document.getElementById('btn-close-merch');
+      const merchDrawer = document.getElementById('merch-drawer');
 
-      const tooltipEl = $('planet-tooltip');
-      const tooltipTag = $('tooltip-world-tag');
-      const tooltipName = $('tooltip-world-name');
-
-      const orbPreviewBanner = $('orb-preview-banner');
-      const orbBannerSub = $('orb-banner-sub');
-      const orbBannerTitle = $('orb-banner-title');
-      const btnWatchNow = $('btn-watch-now');
-      const btnCancelOrb = $('btn-cancel-orb');
-
-      const theaterModal = $('youtube-theater-modal');
-      const theaterIframe = $('youtube-iframe');
-      const theaterTitle = $('theater-title');
-      const theaterSubtitle = $('theater-subtitle');
-      const theaterPlanetDot = $('theater-planet-dot');
-      const theaterWorldPills = $('theater-world-pills');
-      const btnCloseTheater = $('btn-close-theater');
-
-      // Scene & State variables
       let scene, camera, renderer, raycaster;
-      let starfieldFar, starfieldNear;
-      let galaxyGroup, gateGroup, universeGroup, astronautGroup;
-      let gatePortalShaderMat, gateRuneRing, gateCoreVortex, gateOuterBevel;
-      const gateRings = [];
-      const gateChevrons = [];
-      const planetNodes = []; // Holds meshes, materials, atmosphere, characterGroup, config
-      let theaterTimer = null;
+      let starsFar, starsNear, galaxyGroup, universeGroup, astronaut;
+      const planetMeshes = [];
+      let lastHoverIdx = -1;
 
-      const appState = {
-        phase: 'gate_closed', // 'gate_closed' | 'gate_opening' | 'universe_open' | 'orb_inspect'
-        gateProgress: 0,      // 0 = closed, 1 = fully opened
-        hoveredPlanet: null,
-        selectedPlanet: null,
+      // Vertical pan tracking for omni-device responsiveness
+      const state = {
+        phase: 'shrouded', // shrouded, redmoon, unlocked, inspect
+        currentScroll: 0,
+        targetScroll: 0,
         pointerNDC: new THREE.Vector2(99, 99),
-        parallaxTarget: { x: 0, y: 0 },
-        parallaxSmooth: { x: 0, y: 0 },
-        camPosCurrent: new THREE.Vector3(0, 0.2, 15.5),
-        camPosTarget: new THREE.Vector3(0, 0.2, 15.5),
-        camLookCurrent: new THREE.Vector3(0, 0, 0),
+        camPos: new THREE.Vector3(0, 0, 15),
+        camPosTarget: new THREE.Vector3(0, 0, 15),
+        camLook: new THREE.Vector3(0, 0, 0),
         camLookTarget: new THREE.Vector3(0, 0, 0),
-        time: 0
+        viewportSize: { w: 0, h: 0 }
       };
 
-      /**
-       * Initializes Three.js scene, camera, renderer, lights, gate, galaxies, astronaut, and 7 planets.
-       */
-      function initThreeScene() {
+      function updateViewportSizing() {
+        state.viewportSize.w = webglMount.clientWidth || window.innerWidth;
+        state.viewportSize.h = webglMount.clientHeight || window.innerHeight;
+        
+        if (camera && renderer) {
+          camera.aspect = state.viewportSize.w / state.viewportSize.h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(state.viewportSize.w, state.viewportSize.h);
+        }
+      }
+
+      function initThree() {
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x030408, 0.012);
+        scene.fog = new THREE.FogExp2(0x020306, 0.014);
 
-        const width = webglMount.clientWidth || window.innerWidth;
-        const height = webglMount.clientHeight || window.innerHeight;
+        updateViewportSizing();
 
-        camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 250);
-        camera.position.copy(appState.camPosCurrent);
+        camera = new THREE.PerspectiveCamera(48, state.viewportSize.w / state.viewportSize.h, 0.1, 250);
+        camera.position.copy(state.camPos);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        renderer.setSize(width, height);
+        renderer.setSize(state.viewportSize.w, state.viewportSize.h);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
-        webglMount.innerHTML = '';
         webglMount.appendChild(renderer.domElement);
 
         raycaster = new THREE.Raycaster();
 
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
-        scene.add(ambientLight);
+        scene.add(new THREE.AmbientLight(0xcbd5e1, 0.5));
+        const dirL = new THREE.DirectionalLight(0xffffff, 1.25);
+        dirL.position.set(6, 12, 12);
+        scene.add(dirL);
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-        keyLight.position.set(6, 12, 14);
-        scene.add(keyLight);
+        const fillL = new THREE.DirectionalLight(0x60a5fa, 0.55);
+        fillL.position.set(-8, -4, -6);
+        scene.add(fillL);
 
-        const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.65);
-        rimLight.position.set(-10, -4, -8);
-        scene.add(rimLight);
+        // Circular smooth stars (Points with smooth visual glow)
+        const starCanvas = document.createElement('canvas');
+        starCanvas.width = 32;
+        starCanvas.height = 32;
+        const ctx = starCanvas.getContext('2d');
+        const rGrad = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+        rGrad.addColorStop(0, 'rgba(255,255,255,1)');
+        rGrad.addColorStop(0.3, 'rgba(255,255,255,0.7)');
+        rGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rGrad;
+        ctx.fillRect(0,0,32,32);
+        const starTex = new THREE.CanvasTexture(starCanvas);
 
-        // 1. Deep Space Starfields
-        starfieldFar = createStarfield(3800, 110, 0.28, 0.85);
-        starfieldNear = createStarfield(950, 48, 0.42, 0.95);
-        scene.add(starfieldFar);
-        scene.add(starfieldNear);
+        starsFar = buildStars(3500, 100, 0.25, 0.85, starTex);
+        starsNear = buildStars(750, 42, 0.45, 0.95, starTex);
+        scene.add(starsFar, starsNear);
 
-        // 2. Background Spiral Galaxies & Milky Way Dust Band
         galaxyGroup = new THREE.Group();
         scene.add(galaxyGroup);
-        buildSpiralGalaxies(galaxyGroup);
+        buildGalaxies(galaxyGroup);
 
-        // 3. Post-Gate Universe Group (7-Planet Arc + Central EBIS Astronaut)
         universeGroup = new THREE.Group();
         universeGroup.visible = false;
         scene.add(universeGroup);
 
-        buildPlanetArc(universeGroup);
-        astronautGroup = buildEBISAstronaut();
-        astronautGroup.position.set(0, -1.55, 2.3);
-        universeGroup.add(astronautGroup);
-
-        // 4. Stage 1 Spatial Gate Group (Detailed Architectural Spatial Gate + Energy Vortex)
-        gateGroup = new THREE.Group();
-        gateGroup.position.set(0, 0.2, 6.5);
-        scene.add(gateGroup);
-
-        // Outer metallic architectural ring frame with beveled dark-titanium finish
-        const frameMat = new THREE.MeshStandardMaterial({
-          color: 0x161d2e,
-          metalness: 0.85,
-          roughness: 0.24,
-          emissive: 0x071326,
-          emissiveIntensity: 0.45
-        });
-        gateOuterBevel = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.22, 24, 128), frameMat);
-        gateGroup.add(gateOuterBevel);
-
-        // Inner precision containment track
-        const innerTrackMat = new THREE.MeshStandardMaterial({
-          color: 0x0f172a,
-          metalness: 0.9,
-          roughness: 0.18
-        });
-        const innerTrack = new THREE.Mesh(new THREE.TorusGeometry(2.94, 0.08, 18, 128), innerTrackMat);
-        gateGroup.add(innerTrack);
-
-        // 12 Illuminated Spatial Gate Chevrons / Lock Nodes around the perimeter
-        const chevronCount = 12;
-        for (let i = 0; i < chevronCount; i++) {
-          const angle = (i / chevronCount) * Math.PI * 2;
-          const chevronPivot = new THREE.Group();
-          chevronPivot.rotation.z = angle;
-
-          const housing = new THREE.Mesh(
-            new THREE.BoxGeometry(0.34, 0.44, 0.34),
-            frameMat
-          );
-          housing.position.set(0, 3.25, 0.04);
-          chevronPivot.add(housing);
-
-          const emitterMat = new THREE.MeshBasicMaterial({
-            color: i % 3 === 0 ? 0xa855f7 : 0x38bdf8,
-            transparent: true,
-            opacity: 0.95
-          });
-          const emitter = new THREE.Mesh(
-            new THREE.BoxGeometry(0.14, 0.26, 0.38),
-            emitterMat
-          );
-          emitter.position.set(0, 3.22, 0.05);
-          emitter.userData.isChevronLight = true;
-          emitter.userData.baseIndex = i;
-          chevronPivot.add(emitter);
-
-          gateGroup.add(chevronPivot);
-          gateChevrons.push(emitter);
-        }
-
-        // Counter-rotating segmented energy glyph rings
-        const ringSpecs = [
-          { r: 3.04, tube: 0.032, color: 0x38bdf8, speed: 0.38 },
-          { r: 2.82, tube: 0.024, color: 0xa855f7, speed: -0.58 },
-          { r: 2.58, tube: 0.018, color: 0x22d3ee, speed: 0.78 }
-        ];
-
-        ringSpecs.forEach((spec, idx) => {
-          const geo = new THREE.TorusGeometry(spec.r, spec.tube, 16, 128);
-          const mat = new THREE.MeshBasicMaterial({
-            color: spec.color,
-            transparent: true,
-            opacity: 0.9 - idx * 0.12
-          });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.z = 0.06 - idx * 0.03;
-          mesh.userData.spinSpeed = spec.speed;
-          mesh.userData.baseOpacity = 0.9 - idx * 0.12;
-          mesh.userData.isGateTrigger = true;
-          gateGroup.add(mesh);
-          gateRings.push(mesh);
-        });
-
-        // Procedural Radial Glyph / Segmented Aperture Ring
-        const runeCanvas = document.createElement('canvas');
-        runeCanvas.width = 512;
-        runeCanvas.height = 512;
-        const rCtx = runeCanvas.getContext('2d');
-        rCtx.clearRect(0, 0, 512, 512);
-        rCtx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
-        rCtx.lineWidth = 3;
-        for (let i = 0; i < 48; i++) {
-          const a0 = (i / 48) * Math.PI * 2;
-          const a1 = a0 + 0.07;
-          rCtx.beginPath();
-          rCtx.arc(256, 256, 224, a0, a1);
-          rCtx.stroke();
-          if (i % 4 === 0) {
-            rCtx.beginPath();
-            rCtx.arc(256, 256, 208, a0, a0 + 0.04);
-            rCtx.stroke();
-          }
-        }
-        const runeTex = new THREE.CanvasTexture(runeCanvas);
-        const runeMat = new THREE.MeshBasicMaterial({
-          map: runeTex,
-          transparent: true,
-          opacity: 0.85,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        gateRuneRing = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 6.1), runeMat);
-        gateRuneRing.position.z = 0.04;
-        gateRuneRing.userData.spinSpeed = -0.22;
-        gateRuneRing.userData.baseOpacity = 0.85;
-        gateRuneRing.userData.isGateTrigger = true;
-        gateGroup.add(gateRuneRing);
-        gateRings.push(gateRuneRing);
-
-        // Animated Shimmering Spatial Event Horizon Shader Disc (Clickable Portal Core)
-        gatePortalShaderMat = new THREE.ShaderMaterial({
-          uniforms: {
-            uTime: { value: 0 },
-            uAlpha: { value: 0.88 },
-            uSurge: { value: 0.0 }
-          },
-          vertexShader: `
-            varying vec2 vUv;
-            void main() {
-              vUv = uv;
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-          `,
-          fragmentShader: `
-            uniform float uTime;
-            uniform float uAlpha;
-            uniform float uSurge;
-            varying vec2 vUv;
-
-            void main() {
-              vec2 p = (vUv - 0.5) * 2.0;
-              float r = length(p);
-              if (r > 1.0) discard;
-
-              float angle = atan(p.y, p.x);
-              float swirl = sin(angle * 4.0 - r * 10.0 + uTime * 2.8) * 0.5 + 0.5;
-              float ripple = sin(r * 18.0 - uTime * 4.2) * 0.5 + 0.5;
-              float energy = mix(swirl, ripple, 0.45);
-
-              vec3 deepVoid = vec3(0.02, 0.05, 0.14);
-              vec3 cyanGlow = vec3(0.14, 0.76, 0.98);
-              vec3 violetGlow = vec3(0.62, 0.30, 0.96);
-
-              vec3 col = mix(deepVoid, cyanGlow, energy * (0.65 + uSurge * 0.5));
-              col = mix(col, violetGlow, (1.0 - r) * 0.45 * swirl);
-
-              // Bright plasma rim near the containment ring + central singularity flash on open
-              float rim = smoothstep(0.76, 0.99, r);
-              col += cyanGlow * rim * 0.85;
-              col += vec3(0.85, 0.95, 1.0) * smoothstep(0.35, 0.0, r) * (0.28 + uSurge * 1.4);
-
-              float edgeFade = smoothstep(1.0, 0.94, r);
-              gl_FragColor = vec4(col, uAlpha * edgeFade * (0.42 + energy * 0.38 + rim * 0.35));
-            }
-          `,
-          transparent: true,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide
-        });
-
-        gateCoreVortex = new THREE.Mesh(new THREE.CircleGeometry(2.92, 96), gatePortalShaderMat);
-        gateCoreVortex.userData.isGateTrigger = true;
-        gateGroup.add(gateCoreVortex);
-        gateRings.push(gateCoreVortex);
+        buildSpaceArc(universeGroup);
+        astronaut = buildRealisticAstronaut();
+        astronaut.position.set(0, -1.35, 2.3);
+        universeGroup.add(astronaut);
       }
 
-      /**
-       * Creates a crisp starfield particle cloud with subtle color variations.
-       */
-      function createStarfield(count, spread, size, opacity) {
+      function buildStars(count, spread, size, opacity, tex) {
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
-        const palette = [
-          new THREE.Color(0xffffff),
-          new THREE.Color(0xcbd5e1),
-          new THREE.Color(0x93c5fd),
-          new THREE.Color(0xfef08a)
-        ];
+        const palette = [new THREE.Color(0xffffff), new THREE.Color(0xbae6fd), new THREE.Color(0xfef08a)];
 
         for (let i = 0; i < count; i++) {
           const i3 = i * 3;
-          positions[i3] = (Math.random() - 0.5) * spread * 2.2;
+          positions[i3] = (Math.random() - 0.5) * spread * 2;
           positions[i3 + 1] = (Math.random() - 0.5) * spread * 1.5;
           positions[i3 + 2] = -10 - Math.random() * spread;
-
-          const col = palette[Math.floor(Math.random() * palette.length)];
-          colors[i3] = col.r;
-          colors[i3 + 1] = col.g;
-          colors[i3 + 2] = col.b;
+          const c = palette[Math.floor(Math.random() * palette.length)];
+          colors[i3] = c.r; colors[i3+1] = c.g; colors[i3+2] = c.b;
         }
 
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        const mat = new THREE.PointsMaterial({
-          size,
-          vertexColors: true,
-          transparent: true,
-          opacity,
-          depthWrite: false
-        });
-
-        return new THREE.Points(geo, mat);
+        return new THREE.Points(geo, new THREE.PointsMaterial({
+          size, map: tex, vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
       }
 
-      /**
-       * Generates procedural spiral galaxy planes & diagonal galactic nebula band matching the reference art.
-       */
-      function buildSpiralGalaxies(parent) {
-        function makeSpiralTexture(arms, tintHex) {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          const cx = 256;
-          const cy = 256;
+      function buildGalaxies(parent) {
+        // Flat, elegant space nebulae planes to depth-render spiral dust
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createRadialGradient(256, 256, 4, 256, 256, 240);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        grad.addColorStop(0.2, 'rgba(210, 220, 240, 0.4)');
+        grad.addColorStop(0.6, 'rgba(120, 130, 160, 0.1)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0,0,size,size);
 
-          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 240);
-          grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          grad.addColorStop(0.18, 'rgba(210, 220, 240, 0.45)');
-          grad.addColorStop(0.55, 'rgba(130, 145, 175, 0.12)');
-          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 512, 512);
-
-          ctx.fillStyle = tintHex;
-          for (let a = 0; a < arms; a++) {
-            const baseAngle = (a / arms) * Math.PI * 2;
-            for (let i = 0; i < 420; i++) {
-              const t = i / 420;
-              const radius = 12 + t * 215;
-              const angle = baseAngle + t * 4.6 + (Math.random() - 0.5) * 0.45;
-              const x = cx + Math.cos(angle) * radius;
-              const y = cy + Math.sin(angle) * radius;
-              const alpha = (1 - t) * (0.12 + Math.random() * 0.25);
-              ctx.globalAlpha = alpha;
-              ctx.beginPath();
-              ctx.arc(x, y, 1 + (1 - t) * 2.5, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-          ctx.globalAlpha = 1;
-          return new THREE.CanvasTexture(canvas);
+        ctx.fillStyle = '#cbd5e1';
+        for (let i = 0; i < 400; i++) {
+          const t = i / 400;
+          const radius = 10 + t * 210;
+          const a = t * 4.4 + (Math.random() - 0.5) * 0.45;
+          const x = 256 + Math.cos(a) * radius;
+          const y = 256 + Math.sin(a) * radius;
+          ctx.globalAlpha = (1 - t) * (0.1 + Math.random() * 0.2);
+          ctx.beginPath(); ctx.arc(x, y, 1 + (1 - t) * 2, 0, Math.PI * 2); ctx.fill();
         }
+        const tex = new THREE.CanvasTexture(canvas);
 
-        const spiralTexMain = makeSpiralTexture(2, '#e2e8f0');
-        const spiralTexSoft = makeSpiralTexture(3, '#cbd5e1');
-
-        const galaxies = [
-          // Large tilted monochrome spiral galaxy at bottom-left behind astronaut
-          { pos: [-4.2, -3.4, -14], scale: [10.5, 5.2, 1], rotZ: 0.42, opacity: 0.58, tex: spiralTexMain },
-          // Mid-left spiral below orange planet
-          { pos: [-5.6, -0.9, -15], scale: [5.4, 4.2, 1], rotZ: -0.35, opacity: 0.45, tex: spiralTexSoft },
-          // Distant spiral near top-left
-          { pos: [-8.8, 3.1, -18], scale: [5.2, 3.8, 1], rotZ: 0.2, opacity: 0.30, tex: spiralTexSoft },
-          // Small distant spiral between yellow & emerald planets
-          { pos: [-1.8, 1.9, -17], scale: [2.8, 1.9, 1], rotZ: 0.5, opacity: 0.42, tex: spiralTexMain },
-          // Distant spiral to the right of blue planet
-          { pos: [7.6, 2.3, -17], scale: [4.6, 3.2, 1], rotZ: -0.25, opacity: 0.38, tex: spiralTexMain }
+        const nodes = [
+          { pos: [-4.5, -3.2, -14], scale: [9.5, 4.8, 1], z: 0.35, op: 0.45 },
+          { pos: [7.2, 2.5, -16], scale: [4.2, 3, 1], z: -0.2, op: 0.3 }
         ];
 
-        galaxies.forEach((g) => {
-          const mat = new THREE.MeshBasicMaterial({
-            map: g.tex,
-            transparent: true,
-            opacity: g.opacity,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-          });
-          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
-          mesh.position.set(...g.pos);
-          mesh.scale.set(...g.scale);
-          mesh.rotation.z = g.rotZ;
-          parent.add(mesh);
+        nodes.forEach(n => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+            map: tex, transparent: true, opacity: n.op, blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          m.position.set(...n.pos); m.scale.set(...n.scale); m.rotation.z = n.z;
+          parent.add(m);
         });
       }
 
-      /**
-       * Creates procedural planetary textures tailored to each of the 7 worlds.
-       */
-      function createPlanetSurfaceTexture(type, baseHex, glowHex) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = baseHex;
-        ctx.fillRect(0, 0, 512, 256);
-
-        if (type === 'volcanic') {
-          ctx.fillStyle = '#1b0905';
-          ctx.fillRect(0, 0, 512, 256);
-          ctx.strokeStyle = '#ff6b2b';
-          for (let i = 0; i < 45; i++) {
-            ctx.lineWidth = 1 + Math.random() * 3;
-            ctx.beginPath();
-            let x = Math.random() * 512;
-            let y = Math.random() * 256;
-            ctx.moveTo(x, y);
-            for (let s = 0; s < 6; s++) {
-              x += (Math.random() - 0.5) * 65;
-              y += (Math.random() - 0.5) * 45;
-              ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-          }
-        } else if (type === 'banded') {
-          for (let y = 0; y < 256; y += 6) {
-            ctx.fillStyle = y % 12 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.22)';
-            ctx.fillRect(0, y, 512, 4);
-          }
-        } else {
-          for (let i = 0; i < 160; i++) {
-            const x = Math.random() * 512;
-            const y = Math.random() * 256;
-            const r = 8 + Math.random() * 34;
-            const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
-            if (type === 'ocean') {
-              grad.addColorStop(0, i % 3 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(16,185,129,0.28)');
-            } else if (type === 'emerald') {
-              grad.addColorStop(0, i % 2 === 0 ? 'rgba(167,243,208,0.42)' : 'rgba(6,78,59,0.45)');
-            } else {
-              grad.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.24)');
-            }
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        return tex;
-      }
-
-      /**
-       * Fresnel outer atmosphere glow shader for each planet.
-       */
-      function createFresnelGlowMaterial(hexColor) {
-        return new THREE.ShaderMaterial({
-          uniforms: {
-            glowColor: { value: new THREE.Color(hexColor) },
-            intensity: { value: 0.78 }
-          },
-          vertexShader: `
-            varying vec3 vNormal;
-            void main() {
-              vNormal = normalize(normalMatrix * normal);
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-          `,
-          fragmentShader: `
-            uniform vec3 glowColor;
-            uniform float intensity;
-            varying vec3 vNormal;
-            void main() {
-              float rim = pow(0.68 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
-              gl_FragColor = vec4(glowColor, 1.0) * max(0.0, rim) * intensity;
-            }
-          `,
-          side: THREE.BackSide,
-          blending: THREE.AdditiveBlending,
-          transparent: true,
-          depthWrite: false
-        });
-      }
-
-      /**
-       * Builds a stylized 3D world character inside each planet orb (revealed when clicked like a Christmas orb).
-       */
-      function buildOrbCharacterMesh(charSpec) {
-        const charGroup = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({
-          color: charSpec.color,
-          emissive: charSpec.color,
-          emissiveIntensity: 0.45,
-          roughness: 0.3,
-          metalness: 0.2
-        });
-        const visorMat = new THREE.MeshBasicMaterial({ color: charSpec.visor });
-
-        // Torso
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.48, 16), bodyMat);
-        torso.position.y = -0.22;
-        charGroup.add(torso);
-
-        // Head
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), bodyMat);
-        head.position.y = 0.22;
-        charGroup.add(head);
-
-        // Glowing Visor / Eyes
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.14), visorMat);
-        visor.position.set(0, 0.23, 0.22);
-        charGroup.add(visor);
-
-        // Silhouette Trait (horns, crown, halo, crest, ears)
-        if (charSpec.shape === 'horns') {
-          const hornGeo = new THREE.ConeGeometry(0.07, 0.24, 10);
-          const leftH = new THREE.Mesh(hornGeo, visorMat);
-          leftH.position.set(-0.18, 0.48, 0);
-          leftH.rotation.z = 0.35;
-          const rightH = new THREE.Mesh(hornGeo, visorMat);
-          rightH.position.set(0.18, 0.48, 0);
-          rightH.rotation.z = -0.35;
-          charGroup.add(leftH, rightH);
-        } else if (charSpec.shape === 'crown') {
-          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.14, 6), visorMat);
-          crown.position.y = 0.50;
-          charGroup.add(crown);
-        } else if (charSpec.shape === 'halo') {
-          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 10, 24), visorMat);
-          halo.rotation.x = Math.PI / 2;
-          halo.position.y = 0.55;
-          charGroup.add(halo);
-        } else if (charSpec.shape === 'crest') {
-          const crest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.34), visorMat);
-          crest.position.set(0, 0.48, -0.02);
-          charGroup.add(crest);
-        } else if (charSpec.shape === 'ears') {
-          const earGeo = new THREE.SphereGeometry(0.11, 12, 12);
-          const eL = new THREE.Mesh(earGeo, bodyMat);
-          eL.position.set(-0.26, 0.44, 0);
-          const eR = new THREE.Mesh(earGeo, bodyMat);
-          eR.position.set(0.26, 0.44, 0);
-          charGroup.add(eL, eR);
-        }
-
-        charGroup.position.set(...charSpec.offset);
-        charGroup.scale.setScalar(charSpec.scale);
-        return charGroup;
-      }
-
-      /**
-       * Builds the 7-planet rainbow arc with Christmas-orb transparency & inner character dioramas.
-       */
-      function buildPlanetArc(parent) {
-        WORLDS_CONFIG.forEach((cfg, index) => {
+      function buildSpaceArc(parent) {
+        CELESTIAL_WORLDS.forEach((cfg, idx) => {
           const pivot = new THREE.Group();
           pivot.position.set(...cfg.pos);
-          pivot.scale.setScalar(0.001); // Scales up when gate opens
           parent.add(pivot);
 
-          // 1. Outer Planet Shell (becomes translucent glass Christmas orb when clicked)
-          const surfaceTex = createPlanetSurfaceTexture(cfg.type, cfg.themeHex, cfg.glowHex);
-          const planetMat = new THREE.MeshPhysicalMaterial({
-            map: surfaceTex,
-            roughness: 0.45,
-            metalness: 0.08,
-            clearcoat: 0.35,
-            clearcoatRoughness: 0.25,
-            transparent: true,
-            opacity: 1.0
+          // Custom surface texturing
+          const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+          const cx = c.getContext('2d');
+          cx.fillStyle = cfg.color; cx.fillRect(0,0,256,128);
+          cx.fillStyle = '#111827';
+          for (let i = 0; i < 40; i++) {
+            cx.globalAlpha = 0.3;
+            cx.beginPath(); cx.arc(Math.random()*256, Math.random()*128, 4+Math.random()*25, 0, Math.PI*2); cx.fill();
+          }
+          const tex = new THREE.CanvasTexture(c);
+
+          const mainMat = new THREE.MeshPhysicalMaterial({
+            map: tex, roughness: 0.45, metalness: 0.05, clearcoat: 0.3, transparent: true, opacity: 1.0
           });
+          const mesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.r, 48, 48), mainMat);
+          mesh.userData.worldIdx = idx;
+          pivot.add(mesh);
 
-          const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.radius, 48, 48), planetMat);
-          planetMesh.userData.worldIndex = index;
-          pivot.add(planetMesh);
-
-          // 2. Atmospheric Fresnel Halo
-          const atmoMat = createFresnelGlowMaterial(cfg.glowHex);
-          const atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.radius * 1.24, 36, 36), atmoMat);
+          // Multi-layer glowing overlay for realism
+          const atmoMat = new THREE.ShaderMaterial({
+            uniforms: { glowColor: { value: new THREE.Color(cfg.glow) }, intensity: { value: cfg.id === 'sun' ? 1.4 : 0.72 } },
+            vertexShader: `
+              varying vec3 vNormal;
+              void main() {
+                vNormal = normalize(normalMatrix * normal);
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform vec3 glowColor;
+              uniform float intensity;
+              varying vec3 vNormal;
+              void main() {
+                float r = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
+                gl_FragColor = vec4(glowColor, 1.0) * max(0.0, r) * intensity;
+              }
+            `,
+            side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
+          });
+          const atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.r * (cfg.id === 'sun' ? 1.4 : 1.25), 36, 36), atmoMat);
           pivot.add(atmoMesh);
 
-          // 3. Inner Christmas-Orb Core & Characters (hidden until planet is clicked)
-          const characterGroup = new THREE.Group();
-          characterGroup.visible = false;
-
-          const innerLight = new THREE.PointLight(cfg.glowHex, 1.8, cfg.radius * 4);
-          characterGroup.add(innerLight);
-
-          // Snowglobe / Orb Pedestal Ring inside the planet
-          const pedestal = new THREE.Mesh(
-            new THREE.CylinderGeometry(cfg.radius * 0.56, cfg.radius * 0.42, 0.08, 24),
-            new THREE.MeshBasicMaterial({ color: cfg.glowHex, transparent: true, opacity: 0.65 })
-          );
-          pedestal.position.y = -cfg.radius * 0.42;
-          characterGroup.add(pedestal);
-
-          cfg.characters.forEach((charSpec) => {
-            const cMesh = buildOrbCharacterMesh(charSpec);
-            characterGroup.add(cMesh);
-          });
-
-          pivot.add(characterGroup);
-
-          planetNodes.push({
-            config: cfg,
-            pivot,
-            mesh: planetMesh,
-            material: planetMat,
-            atmoMaterial: atmoMat,
-            characterGroup,
-            targetOpacity: 1.0,
-            targetGlow: 0.78,
-            currentScale: 0.001,
-            targetScale: 1.0
-          });
+          planetMeshes.push({ cfg, pivot, mesh, mainMat, atmoMat, targetScale: 1.0, currentScale: 1.0 });
         });
       }
 
-      /**
-       * Builds the centerpiece floating EBIS Astronaut in 3D matching the reference suit & chest logo.
-       */
-      function buildEBISAstronaut() {
+      function buildRealisticAstronaut() {
         const astro = new THREE.Group();
+        const matWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+        const matJoint = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+        const matVisor = new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.05, metalness: 0.95, clearcoat: 1 });
 
-        const suitWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.38, metalness: 0.12 });
-        const suitJoint = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
-        const visorMat = new THREE.MeshPhysicalMaterial({
-          color: 0x050811,
-          roughness: 0.08,
-          metalness: 0.92,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.05
-        });
+        // High resolution U.S. and Ghana Flag generation
+        const armCanvas = document.createElement('canvas'); armCanvas.width = 128; armCanvas.height = 128;
+        const ac = armCanvas.getContext('2d');
+        ac.fillStyle = '#ffffff'; ac.fillRect(0,0,128,128);
+        // US Flag
+        ac.fillStyle = '#b91c1c'; for (let y = 0; y < 7; y++) ac.fillRect(0, y*7, 54, 3);
+        ac.fillStyle = '#1e3a8a'; ac.fillRect(0, 0, 24, 21);
+        ac.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) ac.fillRect(4 + (i%3)*6, 3 + Math.floor(i/3)*6, 2, 2);
+        // Ghana Flag
+        ac.fillStyle = '#b91c1c'; ac.fillRect(0, 42, 54, 10);
+        ac.fillStyle = '#f59e0b'; ac.fillRect(0, 52, 54, 10);
+        ac.fillStyle = '#047857'; ac.fillRect(0, 62, 54, 10);
+        ac.fillStyle = '#000000'; // Tiny black star
+        ac.beginPath(); ac.moveTo(27, 54); ac.lineTo(29, 59); ac.lineTo(34, 59); ac.lineTo(30, 62); ac.lineTo(32, 67); ac.lineTo(27, 64); ac.lineTo(22, 67); ac.lineTo(24, 62); ac.lineTo(20, 59); ac.lineTo(25, 59); ac.closePath(); ac.fill();
 
-        // Chest emblem texture ("EBIS" + stylized center emblem)
-        const chestCanvas = document.createElement('canvas');
-        chestCanvas.width = 256;
-        chestCanvas.height = 128;
-        const cCtx = chestCanvas.getContext('2d');
-        cCtx.fillStyle = '#f1f5f9';
-        cCtx.fillRect(0, 0, 256, 128);
-        cCtx.strokeStyle = '#334155';
-        cCtx.lineWidth = 4;
-        cCtx.strokeRect(12, 16, 232, 96);
-        cCtx.fillStyle = '#0f172a';
-        cCtx.font = '800 54px Montserrat, sans-serif';
-        cCtx.textAlign = 'center';
-        cCtx.textBaseline = 'middle';
-        cCtx.fillText('EBIS', 128, 66);
-        const chestTex = new THREE.CanvasTexture(chestCanvas);
+        const armTex = new THREE.CanvasTexture(armCanvas);
 
-        // Torso & Backpack
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.48, 1.18, 24), suitWhite);
-        torso.position.y = 0.25;
-        astro.add(torso);
+        // Torso, Helmet, Visor, Backpack
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.46, 1.2, 24), matWhite);
+        torso.position.y = 0.25; astro.add(torso);
+        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.52, 32, 32), matWhite);
+        helmet.position.set(0, 1.15, 0); astro.add(helmet);
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24, -Math.PI*0.4, Math.PI*0.8), matVisor);
+        visor.position.set(0, 1.15, 0.15); visor.rotation.y = Math.PI*0.5; astro.add(visor);
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.42), matWhite);
+        pack.position.set(0, 0.35, -0.48); astro.add(pack);
 
-        const chestPlate = new THREE.Mesh(
-          new THREE.BoxGeometry(0.66, 0.34, 0.12),
-          new THREE.MeshStandardMaterial({ map: chestTex, roughness: 0.35 })
-        );
-        chestPlate.position.set(0, 0.42, 0.50);
-        astro.add(chestPlate);
+        // Right Arm (Equipped with specific international details)
+        const shoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matWhite);
+        shoulderR.position.set(0.66, 0.65, 0); astro.add(shoulderR);
+        const armRMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, map: armTex });
+        const upperArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 16), armRMat);
+        upperArmR.position.set(0.82, 0.35, 0.08); upperArmR.rotation.set(-0.18, 0, -0.26); astro.add(upperArmR);
+        const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.5, 16), matWhite);
+        forearmR.position.set(0.92, -0.12, 0.24); forearmR.rotation.set(-0.35, 0, -0.12); astro.add(forearmR);
+        const gloveR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), matJoint);
+        gloveR.position.set(0.94, -0.42, 0.32); astro.add(gloveR);
 
-        const harness = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.14, 0.96), suitJoint);
-        harness.position.set(0, -0.18, 0);
-        astro.add(harness);
+        // Left Arm, Thighs, Shin, Boots
+        const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matWhite);
+        shoulderL.position.set(-0.66, 0.65, 0); astro.add(shoulderL);
+        const upperArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 16), matWhite);
+        upperArmL.position.set(-0.82, 0.35, 0.08); upperArmL.rotation.set(-0.18, 0, 0.26); astro.add(upperArmL);
+        const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.5, 16), matWhite);
+        forearmL.position.set(-0.92, -0.12, 0.24); forearmL.rotation.set(-0.35, 0, 0.12); astro.add(forearmL);
+        const gloveL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), matJoint);
+        gloveL.position.set(-0.94, -0.42, 0.32); astro.add(gloveL);
 
-        const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.05, 0.46), suitWhite);
-        backpack.position.set(0, 0.36, -0.52);
-        astro.add(backpack);
-
-        // Helmet & Visor
-        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.54, 32, 32), suitWhite);
-        helmet.position.set(0, 1.18, 0.04);
-        astro.add(helmet);
-
-        const visor = new THREE.Mesh(
-          new THREE.SphereGeometry(0.45, 28, 24, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.22, Math.PI * 0.56),
-          visorMat
-        );
-        visor.position.set(0, 1.18, 0.18);
-        visor.rotation.y = Math.PI * 0.5;
-        astro.add(visor);
-
-        // Arms
-        [-1, 1].forEach((side) => {
-          const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), suitWhite);
-          shoulder.position.set(side * 0.68, 0.66, 0);
-          astro.add(shoulder);
-
-          const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.56, 16), suitWhite);
-          upperArm.position.set(side * 0.82, 0.34, 0.08);
-          upperArm.rotation.z = side * -0.26;
-          upperArm.rotation.x = -0.18;
-          astro.add(upperArm);
-
-          const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.52, 16), suitWhite);
-          forearm.position.set(side * 0.92, -0.12, 0.24);
-          forearm.rotation.z = side * -0.12;
-          forearm.rotation.x = -0.35;
-          astro.add(forearm);
-
-          const glove = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), suitJoint);
-          glove.position.set(side * 0.95, -0.42, 0.34);
-          astro.add(glove);
-        });
-
-        // Legs (floating posture matching reference image)
         [-1, 1].forEach((side, idx) => {
-          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.18, 0.64, 16), suitWhite);
-          thigh.position.set(side * 0.27, -0.62, idx === 0 ? 0.08 : -0.04);
-          thigh.rotation.x = idx === 0 ? -0.18 : 0.06;
-          astro.add(thigh);
-
-          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.64, 16), suitWhite);
-          shin.position.set(side * 0.27, -1.18, idx === 0 ? 0.14 : -0.08);
-          shin.rotation.x = idx === 0 ? 0.12 : 0.22;
-          astro.add(shin);
-
-          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.20, 0.42), suitWhite);
-          boot.position.set(side * 0.27, -1.54, idx === 0 ? 0.20 : -0.02);
-          astro.add(boot);
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 16), matWhite);
+          thigh.position.set(side * 0.26, -0.6, idx === 0 ? 0.08 : -0.04);
+          thigh.rotation.x = idx === 0 ? -0.16 : 0.06; astro.add(thigh);
+          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.62, 16), matWhite);
+          shin.position.set(side * 0.26, -1.16, idx === 0 ? 0.14 : -0.08);
+          shin.rotation.x = idx === 0 ? 0.12 : 0.22; astro.add(shin);
+          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.4), matJoint);
+          boot.position.set(side * 0.26, -1.5, idx === 0 ? 0.18 : -0.02); astro.add(boot);
         });
 
-        astro.scale.setScalar(1.08);
+        astro.scale.setScalar(1.05);
         return astro;
       }
 
-      /**
-       * Triggers the Spatial Gate opening sequence into the 7-planet post-gate universe.
-       */
+      function initiateUnshroud() {
+        if (state.phase !== 'shrouded') return;
+        AudioEngine.playClear();
+        state.phase = 'redmoon';
+        fogVeil.style.opacity = '0.22';
+        overlayFogClear.classList.add('layer-hidden');
+        overlayRedMoon.classList.remove('layer-hidden');
+      }
+
       function openSpatialGate() {
-        if (appState.phase !== 'gate_closed') return;
-        appState.phase = 'gate_opening';
-        appState.gateProgress = 0;
-
-        gateEntryOverlay.classList.add('layer-hidden');
-        btnReplayGate.classList.remove('hidden');
-        stageSubtitle.textContent = 'Spatial Gate Opening • Entering Sector';
-        statusIndicator.classList.replace('bg-cyan-400', 'bg-emerald-400');
-
+        if (state.phase !== 'redmoon') return;
+        AudioEngine.playGateChime();
+        state.phase = 'unlocked';
+        fogVeil.style.opacity = '0';
+        overlayRedMoon.classList.add('layer-hidden');
         universeGroup.visible = true;
-        appState.camPosTarget.set(0, 0.15, 11.4);
-        appState.camLookTarget.set(0, 0.15, 0);
+        btnSfxToggle.classList.remove('opacity-0');
       }
 
-      /**
-       * Resets the scene back to the closed Spatial Gate entry screen.
-       */
-      function replaySpatialGate() {
-        closeTheaterModal(true);
-        resetOrbSelection();
-
-        appState.phase = 'gate_closed';
-        appState.gateProgress = 0;
-
-        gateGroup.visible = true;
-        gateGroup.scale.setScalar(1);
-        if (gatePortalShaderMat) {
-          gatePortalShaderMat.uniforms.uAlpha.value = 0.88;
-          gatePortalShaderMat.uniforms.uSurge.value = 0.0;
-        }
-        if (gateOuterBevel) {
-          gateOuterBevel.material.opacity = 1.0;
-          gateOuterBevel.material.transparent = false;
-        }
-        gateChevrons.forEach((chev) => {
-          chev.material.opacity = 0.95;
-        });
-        gateRings.forEach((r) => {
-          if (r.material && r.userData.baseOpacity !== undefined) {
-            r.material.opacity = r.userData.baseOpacity;
-          }
-        });
-
+      function triggerReplay() {
+        state.phase = 'shrouded';
         universeGroup.visible = false;
-        planetNodes.forEach((p) => {
-          p.currentScale = 0.001;
-          p.pivot.scale.setScalar(0.001);
-        });
-
-        appState.camPosTarget.set(0, 0.2, 15.5);
-        appState.camLookTarget.set(0, 0, 0);
-
-        gateEntryOverlay.classList.remove('layer-hidden');
-        btnReplayGate.classList.add('hidden');
-        btnResetView.classList.add('hidden');
-        stageSubtitle.textContent = 'Spatial Gate • Awaiting Activation';
+        fogVeil.style.opacity = '1';
+        overlayRedMoon.classList.add('layer-hidden');
+        overlayFogClear.classList.remove('layer-hidden');
+        btnSfxToggle.classList.add('opacity-0');
+        state.targetScroll = 0;
       }
 
-      /**
-       * Activates a clicked planet:
-       * 1. Glows brightly & turns outer planet shell transparent like a Christmas orb
-       * 2. Reveals the 3D world characters inside the orb
-       * 3. Smoothly zooms the camera toward the orb, then opens the in-site YouTube theater
-       */
-      function selectPlanetOrb(worldIndex, immediateTheater = false) {
-        const node = planetNodes[worldIndex];
-        if (!node) return;
-
-        if (theaterTimer) {
-          clearTimeout(theaterTimer);
-          theaterTimer = null;
-        }
-
-        // Restore any previously selected orb first
-        planetNodes.forEach((p, idx) => {
-          const isSelected = idx === worldIndex;
-          p.targetOpacity = isSelected ? 0.22 : 0.85;
-          p.targetGlow = isSelected ? 1.55 : 0.72;
-          p.targetScale = isSelected ? 1.24 : 0.95;
-          p.characterGroup.visible = isSelected;
-        });
-
-        appState.phase = 'orb_inspect';
-        appState.selectedPlanet = node;
-        tooltipEl.style.opacity = '0';
-
-        // Zoom camera smoothly toward the chosen Christmas-orb planet
-        const [px, py, pz] = node.config.pos;
-        appState.camPosTarget.set(px * 0.72, py * 0.72, pz + 4.4);
-        appState.camLookTarget.set(px, py, pz);
-
-        btnResetView.classList.remove('hidden');
-        stageSubtitle.textContent = `${node.config.name} • Orb Core Revealed`;
-
-        orbBannerSub.textContent = `Orb Illuminated • ${node.config.charactersLabel}`;
-        orbBannerTitle.textContent = `${node.config.subtitle} — ${node.config.name}`;
-        orbPreviewBanner.classList.remove('layer-hidden');
-
-        if (immediateTheater) {
-          openYouTubeTheater(node.config);
-        } else {
-          // Give visitor 1.65 seconds to admire the glowing transparent Christmas orb & characters before opening YouTube
-          theaterTimer = setTimeout(() => {
-            openYouTubeTheater(node.config);
-          }, 1650);
-        }
-      }
-
-      /**
-       * Restores all 7 planets to full panoramic view.
-       */
-      function resetOrbSelection() {
-        if (theaterTimer) {
-          clearTimeout(theaterTimer);
-          theaterTimer = null;
-        }
-        appState.selectedPlanet = null;
-        if (appState.phase === 'orb_inspect') {
-          appState.phase = 'universe_open';
-        }
-
-        planetNodes.forEach((p) => {
-          p.targetOpacity = 1.0;
-          p.targetGlow = 0.78;
-          p.targetScale = 1.0;
-          p.characterGroup.visible = false;
-        });
-
-        appState.camPosTarget.set(0, 0.15, 11.4);
-        appState.camLookTarget.set(0, 0.15, 0);
-
-        orbPreviewBanner.classList.add('layer-hidden');
-        btnResetView.classList.add('hidden');
-        if (appState.phase === 'universe_open') {
-          stageSubtitle.textContent = '7-World Arc Active • Click any planet orb to enter';
-        }
-      }
-
-      /**
-       * Opens the responsive in-site YouTube modal without leaving the page.
-       */
-      function openYouTubeTheater(cfg) {
-        if (theaterTimer) {
-          clearTimeout(theaterTimer);
-          theaterTimer = null;
-        }
-        orbPreviewBanner.classList.add('layer-hidden');
-
-        theaterTitle.textContent = cfg.name;
-        theaterSubtitle.textContent = `${cfg.subtitle} • ${cfg.charactersLabel}`;
-        theaterPlanetDot.style.backgroundColor = cfg.themeHex;
-        theaterPlanetDot.style.boxShadow = `0 0 12px ${cfg.glowHex}`;
-
-        // Embed YouTube video with autoplay & inline playback
-        theaterIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(cfg.youtubeId)}?autoplay=1&rel=0&modestbranding=1`;
-        theaterModal.classList.remove('layer-hidden');
-      }
-
-      /**
-       * Closes the YouTube theater modal and stops video playback cleanly.
-       */
-      function closeTheaterModal(skipReset = false) {
-        theaterModal.classList.add('layer-hidden');
-        theaterIframe.src = '';
-        if (!skipReset) {
-          resetOrbSelection();
-        }
-      }
-
-      /**
-       * Populates quick-switch world pills inside the YouTube theater footer.
-       */
-      function buildTheaterWorldPills() {
-        theaterWorldPills.innerHTML = '';
-        WORLDS_CONFIG.forEach((cfg, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className =
-            'px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider border border-white/15 bg-white/5 hover:bg-white/15 text-slate-200 flex items-center gap-1.5 transition cursor-pointer';
-          btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${cfg.themeHex}"></span><span>0${cfg.id}</span>`;
-          btn.addEventListener('click', () => selectPlanetOrb(idx, true));
-          theaterWorldPills.appendChild(btn);
-        });
-      }
-
-      /**
-       * Handles pointer/touch coordinates for smooth parallax & raycast hover detection.
-       */
-      function updatePointer(clientX, clientY) {
+      function onPointerInteraction(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
-        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-        appState.pointerNDC.set(nx, ny);
-        appState.parallaxTarget.x = nx * 0.55;
-        appState.parallaxTarget.y = ny * 0.35;
+        state.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        state.pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       }
 
-      function handleStageClick(clientX, clientY) {
-        if (!theaterModal.classList.contains('layer-hidden')) return;
-        updatePointer(clientX, clientY);
-        raycaster.setFromCamera(appState.pointerNDC, camera);
-
-        if (appState.phase === 'gate_closed') {
-          const gateHits = raycaster.intersectObjects(gateGroup.children, true);
-          if (gateHits.length > 0) {
-            openSpatialGate();
-          }
-          return;
-        }
-
-        if (appState.phase === 'universe_open' || appState.phase === 'orb_inspect') {
-          const planetMeshes = planetNodes.map((p) => p.mesh);
-          const hits = raycaster.intersectObjects(planetMeshes, false);
-          if (hits.length > 0) {
-            const worldIndex = hits[0].object.userData.worldIndex;
-            selectPlanetOrb(worldIndex, false);
-          }
+      function handleHitDetection() {
+        if (state.phase !== 'unlocked') return;
+        raycaster.setFromCamera(state.pointerNDC, camera);
+        const hits = raycaster.intersectObjects(planetMeshes.map(p => p.mesh), false);
+        if (hits.length > 0) {
+          const node = planetMeshes[hits[0].object.userData.worldIdx];
+          AudioEngine.playSelect();
+          window.open(node.cfg.playlist, '_blank');
         }
       }
 
-      /**
-       * Main animation loop.
-       */
-      let prevTime = performance.now();
-      function animate(now) {
+      function animate() {
         requestAnimationFrame(animate);
-        const dt = Math.min(0.05, (now - prevTime) / 1000);
-        prevTime = now;
-        appState.time += dt;
+        const now = performance.now();
+        const dt = Math.min(0.04, (now - state.time) / 1000);
+        state.time = now;
 
-        // Subtle starfield drift
-        starfieldFar.rotation.z += dt * 0.004;
-        starfieldNear.rotation.z -= dt * 0.007;
+        starsFar.rotation.z += dt * 0.003;
+        starsNear.rotation.z -= dt * 0.005;
 
-        // Smooth pointer parallax
-        appState.parallaxSmooth.x += (appState.parallaxTarget.x - appState.parallaxSmooth.x) * 0.06;
-        appState.parallaxSmooth.y += (appState.parallaxTarget.y - appState.parallaxSmooth.y) * 0.06;
+        // Smooth camera updates based on state and scroll pan (for Earth and Naomi)
+        state.currentScroll += (state.targetScroll - state.currentScroll) * 0.07;
+        state.camPosTarget.y = state.currentScroll;
+        state.camLookTarget.y = state.currentScroll;
 
-        // Stage 1: Spatial Gate spin & opening transition
-        if (appState.phase === 'gate_closed' || appState.phase === 'gate_opening') {
-          if (gatePortalShaderMat) {
-            gatePortalShaderMat.uniforms.uTime.value = appState.time;
-          }
+        state.camPos.lerp(state.camPosTarget, 0.065);
+        state.camLook.lerp(state.camLookTarget, 0.065);
 
-          gateRings.forEach((ring) => {
-            if (ring.userData.spinSpeed) {
-              ring.rotation.z += ring.userData.spinSpeed * dt * (appState.phase === 'gate_opening' ? 3.5 : 1.0);
-            }
-          });
-
-          gateChevrons.forEach((chev, idx) => {
-            const pulse = 0.65 + 0.35 * Math.sin(appState.time * 3.2 - idx * 0.5);
-            chev.material.opacity = appState.phase === 'gate_opening'
-              ? Math.max(0, 1 - appState.gateProgress * 1.2)
-              : pulse;
-          });
-
-          if (appState.phase === 'gate_opening') {
-            appState.gateProgress = Math.min(1, appState.gateProgress + dt * 0.85);
-            const ease = 1 - Math.pow(1 - appState.gateProgress, 3);
-
-            // Surge vortex energy, expand architectural gate rings past the camera & dissolve
-            if (gatePortalShaderMat) {
-              gatePortalShaderMat.uniforms.uSurge.value = Math.sin(Math.min(1, appState.gateProgress * 1.3) * Math.PI);
-              gatePortalShaderMat.uniforms.uAlpha.value = 0.88 * (1 - ease);
-            }
-            if (gateOuterBevel) {
-              gateOuterBevel.material.transparent = true;
-              gateOuterBevel.material.opacity = 1 - ease;
-            }
-
-            gateGroup.scale.setScalar(1 + ease * 5.2);
-            gateRings.forEach((r) => {
-              if (r.material && r.userData.baseOpacity !== undefined) {
-                r.material.opacity = r.userData.baseOpacity * (1 - ease);
-              }
-            });
-
-            if (appState.gateProgress >= 1) {
-              gateGroup.visible = false;
-              appState.phase = 'universe_open';
-              stageSubtitle.textContent = '7-World Arc Active • Click any planet orb to enter';
-            }
-          }
-        }
-
-        // Stage 2: Post-Gate Universe (Astronaut float + 7 Planet Orbs + Raycast Hover)
-        if (universeGroup.visible) {
-          // Gentle zero-gravity astronaut float & cursor-reactive tilt
-          astronautGroup.position.y = -1.55 + Math.sin(appState.time * 1.45) * 0.14;
-          astronautGroup.rotation.y = appState.parallaxSmooth.x * 0.25 + Math.sin(appState.time * 0.7) * 0.06;
-          astronautGroup.rotation.z = -appState.parallaxSmooth.x * 0.08;
-
-          // Hover raycast when in panoramic universe mode
-          let hoveredIdx = -1;
-          if (appState.phase === 'universe_open' && theaterModal.classList.contains('layer-hidden')) {
-            raycaster.setFromCamera(appState.pointerNDC, camera);
-            const hits = raycaster.intersectObjects(
-              planetNodes.map((p) => p.mesh),
-              false
-            );
-            if (hits.length > 0) {
-              hoveredIdx = hits[0].object.userData.worldIndex;
-            }
-          }
-
-          planetNodes.forEach((node, idx) => {
-            // Staggered reveal scale after gate opens
-            const revealProgress =
-              appState.phase === 'gate_opening'
-                ? Math.max(0, Math.min(1, (appState.gateProgress - idx * 0.06) * 2.2))
-                : 1;
-            const revealEase = 1 - Math.pow(1 - revealProgress, 3);
-
-            const isHovered = idx === hoveredIdx;
-            const desiredScale =
-              revealEase * (isHovered && appState.phase === 'universe_open' ? 1.14 : node.targetScale);
-
-            node.currentScale += (desiredScale - node.currentScale) * 0.12;
-            node.pivot.scale.setScalar(Math.max(0.001, node.currentScale));
-
-            // Gentle orbital bob & slow axial planet rotation
-            node.pivot.position.y = node.config.pos[1] + Math.sin(appState.time * 1.1 + idx * 0.9) * 0.08;
-            node.mesh.rotation.y += dt * 0.22;
-
-            // Smooth transparency & Fresnel glow transitions (for Christmas-orb reveal)
-            node.material.opacity += (node.targetOpacity - node.material.opacity) * 0.12;
-            const desiredGlow = isHovered && appState.phase === 'universe_open' ? 1.25 : node.targetGlow;
-            node.atmoMaterial.uniforms.intensity.value +=
-              (desiredGlow - node.atmoMaterial.uniforms.intensity.value) * 0.12;
-
-            // Animate inner characters gently when orb is illuminated
-            if (node.characterGroup.visible) {
-              node.characterGroup.rotation.y = Math.sin(appState.time * 1.8) * 0.35;
-              node.characterGroup.position.y = Math.sin(appState.time * 2.6) * 0.04;
-            }
-          });
-
-          // Update floating tooltip on planet hover
-          if (hoveredIdx !== -1 && appState.phase === 'universe_open') {
-            const hoveredNode = planetNodes[hoveredIdx];
-            renderer.domElement.style.cursor = 'pointer';
-
-            const worldVec = new THREE.Vector3();
-            hoveredNode.pivot.getWorldPosition(worldVec);
-            worldVec.y += hoveredNode.config.radius * 1.35;
-            worldVec.project(camera);
-
-            const sx = (worldVec.x * 0.5 + 0.5) * renderer.domElement.clientWidth;
-            const sy = (-worldVec.y * 0.5 + 0.5) * renderer.domElement.clientHeight;
-
-            tooltipTag.textContent = `World 0${hoveredNode.config.id}`;
-            tooltipTag.style.color = hoveredNode.config.glowHex;
-            tooltipName.textContent = hoveredNode.config.name;
-            tooltipEl.style.left = `${sx}px`;
-            tooltipEl.style.top = `${Math.max(76, sy)}px`;
-            tooltipEl.style.opacity = '1';
-          } else {
-            renderer.domElement.style.cursor = appState.phase === 'gate_closed' ? 'pointer' : 'default';
-            tooltipEl.style.opacity = '0';
-          }
-        }
-
-        // Smooth camera interpolation + depth parallax
-        appState.camPosCurrent.lerp(appState.camPosTarget, 0.065);
-        appState.camLookCurrent.lerp(appState.camLookTarget, 0.075);
-
+        // Soft device depth / parallax drift
         camera.position.set(
-          appState.camPosCurrent.x + appState.parallaxSmooth.x * 0.65,
-          appState.camPosCurrent.y + appState.parallaxSmooth.y * 0.45,
-          appState.camPosCurrent.z
+          state.camPos.x + state.pointerNDC.x * 0.45,
+          state.camPos.y + state.pointerNDC.y * 0.25,
+          state.camPos.z
         );
-        camera.lookAt(appState.camLookCurrent);
+        camera.lookAt(state.camLook);
+
+        if (universeGroup.visible) {
+          // Micro zero-G sway for our space assets & astronaut
+          astronaut.position.y = -1.35 + Math.sin(now * 0.0012) * 0.09;
+          astronaut.rotation.y = state.pointerNDC.x * 0.16 + Math.sin(now * 0.0006) * 0.04;
+
+          let currentHover = -1;
+          raycaster.setFromCamera(state.pointerNDC, camera);
+          const hits = raycaster.intersectObjects(planetMeshes.map(p => p.mesh), false);
+          if (hits.length > 0) currentHover = hits[0].object.userData.worldIdx;
+
+          if (currentHover !== -1 && currentHover !== lastHoverIdx) AudioEngine.playHover();
+          lastHoverIdx = currentHover;
+
+          planetMeshes.forEach((p, idx) => {
+            const isHover = idx === currentHover;
+            p.targetScale = isHover ? 1.15 : 1.0;
+            p.currentScale += (p.targetScale - p.currentScale) * 0.1;
+            p.pivot.scale.setScalar(p.currentScale);
+            p.pivot.position.y = p.cfg.pos[1] + Math.sin(now * 0.0008 + idx) * 0.05;
+            p.mesh.rotation.y += dt * 0.16;
+            p.atmoMat.uniforms.intensity.value = (p.cfg.id === 'sun' ? 1.4 : 0.72) * (isHover ? 1.4 : 1.0);
+          });
+        }
 
         renderer.render(scene, camera);
       }
 
-      // Event Bindings
-      window.addEventListener('resize', () => {
-        if (!renderer || !camera) return;
-        const w = webglMount.clientWidth || window.innerWidth;
-        const h = webglMount.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+      // Responsive Input Listeners & Adaptive Sizing
+      window.addEventListener('resize', updateViewportSizing);
+
+      hitboxClearFog.addEventListener('click', initiateUnshroud);
+      btnActivateGate.addEventListener('click', openSpatialGate);
+
+      stageEl.addEventListener('pointermove', e => onPointerInteraction(e.clientX, e.clientY));
+      stageEl.addEventListener('click', e => {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('#merch-drawer')) return;
+        handleHitDetection();
       });
 
-      stageEl.addEventListener('pointermove', (e) => {
-        updatePointer(e.clientX, e.clientY);
+      // Smooth vertical camera panning mapping to mouse wheels, trackpads & drag touch
+      let startTouchY = 0;
+      window.addEventListener('wheel', e => {
+        if (state.phase !== 'unlocked') return;
+        state.targetScroll = Math.max(-11.5, Math.min(9.5, state.targetScroll - e.deltaY * 0.008));
+      }, { passive: true });
+
+      window.addEventListener('touchstart', e => {
+        startTouchY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', e => {
+        if (state.phase !== 'unlocked') return;
+        const deltaY = e.touches[0].clientY - startTouchY;
+        startTouchY = e.touches[0].clientY;
+        state.targetScroll = Math.max(-11.5, Math.min(9.5, state.targetScroll + deltaY * 0.035));
+      }, { passive: true });
+
+      btnSfxToggle.addEventListener('click', () => {
+        const isMuted = AudioEngine.toggle();
+        btnSfxToggle.textContent = isMuted ? '🔇 Off' : '🔊 Sound';
       });
 
-      stageEl.addEventListener('click', (e) => {
-        if (e.target.closest('button') || e.target.closest('#youtube-theater-modal')) return;
-        handleStageClick(e.clientX, e.clientY);
+      btnOpenMerch.addEventListener('click', () => {
+        merchDrawer.style.transform = 'translateX(0)';
+      });
+      btnCloseMerch.addEventListener('click', () => {
+        merchDrawer.style.transform = 'translateX(100%)';
       });
 
-      btnOpenGate.addEventListener('click', openSpatialGate);
-      btnReplayGate.addEventListener('click', replaySpatialGate);
-      btnResetView.addEventListener('click', resetOrbSelection);
-
-      btnWatchNow.addEventListener('click', () => {
-        if (appState.selectedPlanet) {
-          openYouTubeTheater(appState.selectedPlanet.config);
-        }
-      });
-      btnCancelOrb.addEventListener('click', resetOrbSelection);
-      btnCloseTheater.addEventListener('click', () => closeTheaterModal(false));
-
-      // Close theater modal on backdrop click or Escape key
-      theaterModal.addEventListener('click', (e) => {
-        if (e.target === theaterModal) {
-          closeTheaterModal(false);
-        }
+      window.addEventListener('keydown', e => {
+        if (e.key === 'r') triggerReplay();
       });
 
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (!theaterModal.classList.contains('layer-hidden')) {
-            closeTheaterModal(false);
-          } else if (appState.phase === 'orb_inspect') {
-            resetOrbSelection();
-          }
-        }
-      });
-
-      // Boot scene on load
       window.addEventListener('load', () => {
-        initThreeScene();
-        buildTheaterWorldPills();
-        prevTime = performance.now();
-        requestAnimationFrame(animate);
+        initThree();
+        state.time = performance.now();
+        animate();
       });
     })();
   </script>
