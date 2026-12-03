@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EBIS Universe | Spatial Gate</title>
+  <title>EBIS Universe</title>
 
   <!-- Tailwind CSS for styling overlay states smoothly -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,7 +16,7 @@
     rel="stylesheet"
   />
 
-  <!-- Three.js 3D Engine & OrbitControls -->
+  <!-- Three.js 3D Engine -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
@@ -98,13 +98,7 @@
       transform: scale(0.97);
     }
 
-    /* Pure Cinematic: Transparent scroll indicator and overlays */
-    .invisible-hitbox {
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    /* Merch Sliding Drawer (Access is subtle & hidden to preserve pristine look) */
+    /* Merch Sliding Drawer */
     .drawer-panel {
       transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       background: rgba(4, 6, 12, 0.85);
@@ -114,13 +108,29 @@
       box-shadow: -15px 0 35px rgba(0, 0, 0, 0.7);
     }
 
-    /* Red Moon Glow Anim */
+    /* Red Moon Glow Animation */
     @keyframes redMoonPulse {
       0%, 100% { box-shadow: 0 0 32px rgba(239, 68, 68, 0.38), 0 0 64px rgba(245, 158, 11, 0.15); transform: scale(1); }
       50% { box-shadow: 0 0 54px rgba(239, 68, 68, 0.65), 0 0 92px rgba(245, 158, 11, 0.28); transform: scale(1.04); }
     }
+
     .red-moon-pulsing {
       animation: redMoonPulse 4s ease-in-out infinite;
+    }
+
+    /* Sun Stories & Shoppable Modal Panel */
+    .sun-modal-backdrop {
+      background: rgba(2, 3, 7, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s ease;
+    }
+
+    .sun-modal-card {
+      background: linear-gradient(160deg, rgba(16, 14, 10, 0.94) 0%, rgba(6, 8, 14, 0.96) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 48px rgba(245, 158, 11, 0.14);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
   </style>
 </head>
@@ -133,7 +143,7 @@
       <div class="fog-mist-layer"></div>
     </div>
 
-    <!-- AUDIO TOGGLE (Minimalist & out of view, appears briefly on focus or tap) -->
+    <!-- AUDIO TOGGLE (Minimalist & out of view, appears on hover or focus) -->
     <button
       id="btn-sfx-toggle"
       type="button"
@@ -170,7 +180,7 @@
           id="btn-activate-gate"
           type="button"
           aria-label="Ignite spatial gate via the red moon"
-          class="red-moon-pulsing w-28 h-28 sm:w-34 sm:h-34 rounded-full bg-gradient-to-br from-amber-500 via-red-600 to-red-950 border border-red-500/25 transition hover:scale-105 cursor-pointer outline-none"
+          class="red-moon-pulsing w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-amber-500 via-red-600 to-red-950 border border-red-500/25 transition hover:scale-105 cursor-pointer outline-none"
         ></button>
         <h2 class="mt-5 text-4xl sm:text-6xl font-extrabold tracking-[0.3em] text-white/[0.04] select-none uppercase">
           EBIS
@@ -181,7 +191,7 @@
       </div>
     </section>
 
-    <!-- SECTION 3: Merch, Stickers & Payouts Panel (Access via invisible gestures, overlay sidebar) -->
+    <!-- SECTION 3: Merch, Stickers & Payouts Panel -->
     <div
       id="merch-drawer"
       class="drawer-panel fixed top-0 right-0 bottom-0 z-40 w-full max-w-sm sm:max-w-md translate-x-full flex flex-col p-6 overflow-y-auto"
@@ -191,7 +201,7 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
         <div>
           <span class="text-[9px] uppercase tracking-[0.2em] font-bold text-amber-500">PROVISIONS</span>
-          <h3 class="text-lg font-bold text-white tracking-wide uppercase">EBIS Provisions & Merch</h3>
+          <h3 class="text-lg font-bold text-white tracking-wide uppercase">EBIS Provisions &amp; Merch</h3>
         </div>
         <button
           id="btn-close-merch"
@@ -202,7 +212,7 @@
         </button>
       </div>
 
-      <!-- Merch Inventory & PayPal/Stripe Checkout Links -->
+      <!-- Merch Inventory & Checkout Links -->
       <div class="flex-1 space-y-4 pr-1">
         <!-- Sticker Pack Item -->
         <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start justify-between gap-4">
@@ -211,7 +221,6 @@
             <p class="text-xs text-slate-400">Vinyl, weatherproof holographic stickers</p>
             <div class="text-xs font-semibold text-amber-400">$12 USD • Cards / PayPal / Cash App</div>
           </div>
-          <!-- REPLACE HERE WITH YOUR REAL STRIPE/PAYPAL PAYMENT LINKS -->
           <a
             href="https://www.paypal.com"
             target="_blank"
@@ -229,7 +238,6 @@
             <p class="text-xs text-slate-400">Collector's edition hardcover</p>
             <div class="text-xs font-semibold text-amber-400">$35 USD • Cards / PayPal / Cash App</div>
           </div>
-          <!-- REPLACE HERE WITH YOUR REAL STRIPE/PAYPAL PAYMENT LINKS -->
           <a
             href="https://www.paypal.com"
             target="_blank"
@@ -248,7 +256,7 @@
       </div>
     </div>
 
-    <!-- MERCH DRAWER TOGGLE (Strictly minimal, hidden in corner to preserve view) -->
+    <!-- MERCH DRAWER TOGGLE -->
     <button
       id="btn-open-merch"
       type="button"
@@ -257,6 +265,154 @@
     >
       <span class="text-[10px] text-amber-300">🛒</span>
     </button>
+
+    <!-- SUN GLOBE: WORDPRESS STORIES & SHOPPABLE HUB MODAL -->
+    <div
+      id="sun-stories-modal"
+      class="sun-modal-backdrop layer-hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sun-modal-title"
+    >
+      <div class="sun-modal-card w-full max-w-3xl max-h-[86vh] rounded-3xl p-5 sm:p-7 flex flex-col overflow-hidden text-slate-100">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+          <div>
+            <span class="inline-block text-[9px] font-bold uppercase tracking-[0.26em] text-amber-400 mb-1">
+              SOLAR ARCHIVE • WORDPRESS STORIES &amp; SHOPPABLE
+            </span>
+            <h2 id="sun-modal-title" class="text-lg sm:text-2xl font-extrabold tracking-wide uppercase text-white">
+              Sun Globe Hub
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Read dispatches structured for your WordPress feed and jump directly to shoppable items.
+            </p>
+          </div>
+          <button
+            id="btn-close-sun-modal"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-slate-200 cursor-pointer shrink-0 transition"
+          >
+            Close ✕
+          </button>
+        </div>
+
+        <!-- Body: WordPress Stories (Left/Top) + Shoppable Links (Right/Bottom) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 overflow-y-auto py-5 pr-1 flex-1">
+          <!-- WordPress-Style Stories Column -->
+          <div class="md:col-span-7 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+                WordPress Stories
+              </h3>
+              <span class="text-[10px] text-slate-400">Category: Solar Chronicles</span>
+            </div>
+
+            <article class="p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition space-y-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">
+                <span>Chapter 01 • Published Dispatch</span>
+                <span>5 Min Read</span>
+              </div>
+              <h4 class="text-sm font-bold text-white">
+                Ignition at the Edge of the Arc
+              </h4>
+              <p class="text-xs text-slate-300/85 leading-relaxed">
+                Draft summary ready for your WordPress post excerpt—chronicling the solar flare horizon, the seven-planet alignment, and the call across deep space.
+              </p>
+              <div class="pt-1 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
+                <a
+                  href="https://www.youtube.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                >
+                  Read / Watch Story ↗
+                </a>
+                <span class="text-slate-600">•</span>
+                <span class="text-slate-400">WP Slug: /stories/ignition-at-the-arc/</span>
+              </div>
+            </article>
+
+            <article class="p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition space-y-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-amber-400/90 font-semibold">
+                <span>Chapter 02 • Field Notes</span>
+                <span>4 Min Read</span>
+              </div>
+              <h4 class="text-sm font-bold text-white">
+                Signal From Naomi &amp; The Outer Rim
+              </h4>
+              <p class="text-xs text-slate-300/85 leading-relaxed">
+                Structured story block for linking directly to your WordPress article, audio/video episode, or companion comic entry.
+              </p>
+              <div class="pt-1 flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider">
+                <a
+                  href="https://www.youtube.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-amber-300 hover:text-amber-200 underline underline-offset-4"
+                >
+                  Open Dispatch ↗
+                </a>
+                <span class="text-slate-600">•</span>
+                <span class="text-slate-400">WP Slug: /stories/signal-from-naomi/</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Shoppable Links Column -->
+          <div class="md:col-span-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+                Shoppable Links
+              </h3>
+              <span class="text-[10px] text-slate-400">Direct Storefront</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-500/[0.07] border border-amber-500/25 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-amber-300">Featured Drop</span>
+                  <h4 class="text-sm font-bold text-white">Solar Crest Edition Pack</h4>
+                </div>
+                <span class="text-xs font-bold text-amber-300">$24</span>
+              </div>
+              <p class="text-xs text-slate-300/80">
+                Shoppable bundle paired with the current Sun story arc. Swap the href with your live checkout or product URL.
+              </p>
+              <a
+                href="https://www.paypal.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-100 text-[10px] font-bold uppercase tracking-widest transition"
+              >
+                Shop Item ↗
+              </a>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400">Collector Relic</span>
+                  <h4 class="text-sm font-bold text-white">EBIS Hardcover &amp; Decal Set</h4>
+                </div>
+                <span class="text-xs font-bold text-amber-300">$35</span>
+              </div>
+              <p class="text-xs text-slate-300/80">
+                Direct shoppable link to your store item, print edition, or WordPress WooCommerce / PayPal product page.
+              </p>
+              <a
+                href="https://www.paypal.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] font-bold uppercase tracking-widest transition"
+              >
+                Shop Collector Item ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -267,61 +423,76 @@
       let ctx = null;
       let muted = true;
 
+      // Lazy-initialize and resume Web Audio context on user interaction
       function getContext() {
         if (muted) return null;
-        if (!ctx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) ctx = new AudioContextClass();
-        }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
+        try {
+          if (!ctx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) ctx = new AudioContextClass();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+        } catch (err) {
+          console.warn('Web Audio unavailable:', err);
+          return null;
         }
         return ctx;
       }
 
+      // Synthesize a clean tone with exponential decay
       function synthesize(freq, shape, startVol, endVol, duration) {
         const audio = getContext();
         if (!audio) return;
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-        osc.type = shape;
-        osc.frequency.setValueAtTime(freq, audio.currentTime);
-        gain.gain.setValueAtTime(0.001, audio.currentTime);
-        gain.gain.linearRampToValueAtTime(startVol, audio.currentTime + 0.03);
-        gain.gain.exponentialRampToValueAtTime(endVol, audio.currentTime + duration);
+        try {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = shape;
+          osc.frequency.setValueAtTime(freq, audio.currentTime);
+          gain.gain.setValueAtTime(0.001, audio.currentTime);
+          gain.gain.linearRampToValueAtTime(startVol, audio.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(endVol, audio.currentTime + duration);
 
-        osc.connect(gain);
-        gain.connect(audio.destination);
-        osc.start();
-        osc.stop(audio.currentTime + duration + 0.05);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start();
+          osc.stop(audio.currentTime + duration + 0.05);
+        } catch (err) {
+          console.warn('Synthesizer tone skipped:', err);
+        }
       }
 
       return {
+        // Bandpass-filtered noise burst simulating fog dispersing
         playClear: () => {
           const audio = getContext();
           if (!audio) return;
-          // Soft ambient wind noise synthesis for fog disperse
-          const bufferSize = audio.sampleRate * 1.5;
-          const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            const env = Math.sin((i / bufferSize) * Math.PI);
-            data[i] = (Math.random() * 2 - 1) * env * 0.12;
+          try {
+            const bufferSize = audio.sampleRate * 1.5;
+            const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              const env = Math.sin((i / bufferSize) * Math.PI);
+              data[i] = (Math.random() * 2 - 1) * env * 0.12;
+            }
+            const noise = audio.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audio.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(200, audio.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(550, audio.currentTime + 1.2);
+            const gain = audio.createGain();
+            gain.gain.setValueAtTime(0.01, audio.currentTime);
+            gain.gain.linearRampToValueAtTime(0.2, audio.currentTime + 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 1.4);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audio.destination);
+            noise.start();
+          } catch (err) {
+            console.warn('Fog clear audio skipped:', err);
           }
-          const noise = audio.createBufferSource();
-          noise.buffer = buffer;
-          const filter = audio.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(200, audio.currentTime);
-          filter.frequency.exponentialRampToValueAtTime(550, audio.currentTime + 1.2);
-          const gain = audio.createGain();
-          gain.gain.setValueAtTime(0.01, audio.currentTime);
-          gain.gain.linearRampToValueAtTime(0.2, audio.currentTime + 0.2);
-          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 1.4);
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(audio.destination);
-          noise.start();
         },
         playGateChime: () => {
           [146.83, 220.0, 293.66].forEach((f, i) => {
@@ -332,27 +503,30 @@
         playSelect: () => synthesize(660, 'sine', 0.05, 0.001, 0.25),
         toggle() {
           muted = !muted;
+          if (!muted) {
+            getContext();
+          }
           return muted;
         }
       };
     })();
 
     /**
-     * CELSTIAL World Links & Playlist Configuration
+     * CELESTIAL WORLD LINKS & CONFIGURATION
      */
     const CELESTIAL_WORLDS = [
-      { id: 'red', name: 'Antoinette', color: '#ff4518', glow: '#ff6a33', pos: [-7.6, -2.55, -1.2], r: 0.76, type: 'rocky', playlist: 'https://www.youtube.com' },
-      { id: 'orange', name: 'The Champion', color: '#e67e22', glow: '#ff9f43', pos: [-5.35, 0.35, -0.6], r: 0.82, type: 'desert', playlist: 'https://www.youtube.com' },
-      { id: 'yellow', name: 'TBW', color: '#e5d429', glow: '#fff066', pos: [-2.85, 2.25, 0.0], r: 0.84, type: 'rocky', playlist: 'https://www.youtube.com' },
-      { id: 'green', name: 'Viridis Arc', color: '#1ed788', glow: '#4ade80', pos: [0.0, 3.05, 0.2], r: 1.0, type: 'emerald', playlist: 'https://www.youtube.com' },
-      { id: 'blue', name: 'HON', color: '#2b8cff', glow: '#60a5fa', pos: [2.85, 2.25, 0.0], r: 0.86, type: 'ocean', playlist: 'https://www.youtube.com' },
-      { id: 'indigo', name: 'Willow', color: '#3c4fe0', glow: '#6366f1', pos: [5.35, 0.35, -0.6], r: 0.85, type: 'banded', playlist: 'https://www.youtube.com' },
-      { id: 'violet', name: 'Lucky', color: '#8344f7', glow: '#a855f7', pos: [7.6, -2.55, -1.2], r: 0.90, type: 'mystic', playlist: 'https://www.youtube.com' },
-      
-      // Sun (Anchor Tip) & Hidden Off-Screen Nodes
-      { id: 'sun', name: 'Sun', color: '#e07116', glow: '#f97316', pos: [10.2, 3.55, -4.5], r: 1.6, type: 'solar', playlist: 'https://www.youtube.com' },
-      { id: 'naomi', name: 'Naomi', color: '#ec4899', glow: '#f43f5e', pos: [0.0, 9.85, -2.5], r: 0.8, type: 'ocean', playlist: 'https://www.youtube.com' },
-      { id: 'earth', name: 'Earth', color: '#10b981', glow: '#3b82f6', pos: [0.0, -11.0, 2.3], r: 0.95, type: 'ocean', playlist: 'https://www.youtube.com' }
+      { id: 'red', name: 'Antoinette', color: '#e04818', secondary: '#2a0803', glow: '#ff6a2b', pos: [-11.4, -4.4, -2.2], r: 0.92, type: 'magma', seed: 1.2, playlist: 'https://www.youtube.com' },
+      { id: 'orange', name: 'T', color: '#c87634', secondary: '#341b0e', glow: '#ffb36b', pos: [-8.8, 0.4, -1.6], r: 0.96, type: 'desert', seed: 2.7, playlist: 'https://youtube.com/shorts/Y8-rFN3m9us?si=8igQ18uDpsR1osDH' },
+      { id: 'yellow', name: 'The Champion', color: '#d9c446', secondary: '#363010', glow: '#fff08a', pos: [-5.1, 3.6, -1.2], r: 0.95, type: 'sulfur', seed: 4.1, playlist: 'https://youtube.com/shorts/_1n-TsrM5q0?si=ncGxXbBhYB6gFOGQ' },
+      { id: 'green', name: 'TBW', color: '#1ba878', secondary: '#06221b', glow: '#4ef2b8', pos: [0.3, 4.7, -1.0], r: 1.24, type: 'emerald', seed: 5.8, playlist: 'https://youtu.be/SeXz2Seg1j0?si=EGTUqrO5uX3I7O4m' },
+      { id: 'blue', name: 'HON', color: '#2b68d4', secondary: '#091530', glow: '#6ba8ff', pos: [5.4, 3.3, -1.2], r: 1.06, type: 'ocean', seed: 7.3, playlist: 'https://youtube.com/shorts/zc-sY9_MrDM?si=goeZIPOWR7KGc8Su' },
+      { id: 'indigo', name: 'Willows Lark', color: '#8478c4', secondary: '#201b36', glow: '#c2b6ff', pos: [8.8, 0.3, -1.6], r: 0.98, type: 'banded', seed: 8.9, playlist: 'https://youtube.com/shorts/Wpq2LGyOkaA?si=0D3Yrkr2cxcKzSoK' },
+      { id: 'violet', name: 'Lucky', color: '#6b42b8', secondary: '#190d2e', glow: '#b07dff', pos: [11.6, -4.2, -2.2], r: 1.12, type: 'mystic', seed: 10.4, playlist: 'https://youtube.com/shorts/74mBts8_QFk?si=1NindJCi2RfU4yjx' },
+
+      // Sun (Upper-Right Starburst Anchor) & Off-Screen Vertical Pan Nodes
+      { id: 'sun', name: 'Sun', color: '#fff7e2', secondary: '#f59e0b', glow: '#ffaa33', pos: [19.5, 13.8, -6.5], r: 1.85, type: 'solar', seed: 12.1, playlist: 'https://www.youtube.com' },
+      { id: 'naomi', name: 'Naomi', color: '#dc2626', secondary: '#3b0707', glow: '#ef4444', pos: [0.0, 38.0, -3.2], r: 2.55, type: 'magma', seed: 14.5, playlist: 'https://www.youtube.com' },
+      { id: 'earth', name: 'Earth', color: '#1d70b8', secondary: '#0f5132', glow: '#60a5fa', pos: [0.0, -16.8, 2.1], r: 1.0, type: 'ocean', seed: 16.8, playlist: 'https://youtu.be/iKi-9ChugbU?si=hilQjU7CKHF9miFS' }
     ];
 
     (function init3DEngine() {
@@ -367,64 +541,89 @@
       const btnOpenMerch = document.getElementById('btn-open-merch');
       const btnCloseMerch = document.getElementById('btn-close-merch');
       const merchDrawer = document.getElementById('merch-drawer');
+      const sunStoriesModal = document.getElementById('sun-stories-modal');
+      const btnCloseSunModal = document.getElementById('btn-close-sun-modal');
 
-      let scene, camera, renderer, raycaster;
-      let starsFar, starsNear, galaxyGroup, universeGroup, astronaut;
+      let scene = null;
+      let camera = null;
+      let renderer = null;
+      let raycaster = null;
+      let starsFar = null;
+      let starsNear = null;
+      let galaxyGroup = null;
+      let universeGroup = null;
+      let astronaut = null;
       const planetMeshes = [];
       let lastHoverIdx = -1;
 
-      // Vertical pan tracking for omni-device responsiveness
       const state = {
-        phase: 'shrouded', // shrouded, redmoon, unlocked, inspect
+        phase: 'shrouded',
         currentScroll: 0,
         targetScroll: 0,
         pointerNDC: new THREE.Vector2(99, 99),
-        camPos: new THREE.Vector3(0, 0, 15),
-        camPosTarget: new THREE.Vector3(0, 0, 15),
+        camPos: new THREE.Vector3(0, 0, 21),
+        camPosTarget: new THREE.Vector3(0, 0, 21),
         camLook: new THREE.Vector3(0, 0, 0),
         camLookTarget: new THREE.Vector3(0, 0, 0),
-        viewportSize: { w: 0, h: 0 }
+        viewportSize: { w: 0, h: 0 },
+        time: performance.now()
       };
 
+      // Recalculate viewport dimensions and update camera/renderer aspect ratio
       function updateViewportSizing() {
         state.viewportSize.w = webglMount.clientWidth || window.innerWidth;
         state.viewportSize.h = webglMount.clientHeight || window.innerHeight;
-        
+
         if (camera && renderer) {
           camera.aspect = state.viewportSize.w / state.viewportSize.h;
           camera.updateProjectionMatrix();
           renderer.setSize(state.viewportSize.w, state.viewportSize.h);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         }
       }
 
+      // Initialize Three.js scene, lighting, starfields, galaxies, planets, and astronaut
       function initThree() {
+        if (typeof THREE === 'undefined') {
+          throw new Error('Three.js library failed to load.');
+        }
+
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x020306, 0.014);
+        scene.fog = new THREE.FogExp2(0x020306, 0.011);
 
         updateViewportSizing();
 
-        camera = new THREE.PerspectiveCamera(48, state.viewportSize.w / state.viewportSize.h, 0.1, 250);
+        camera = new THREE.PerspectiveCamera(
+          48,
+          state.viewportSize.w / state.viewportSize.h,
+          0.1,
+          280
+        );
         camera.position.copy(state.camPos);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance'
+        });
         renderer.setSize(state.viewportSize.w, state.viewportSize.h);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
+        webglMount.innerHTML = '';
         webglMount.appendChild(renderer.domElement);
 
         raycaster = new THREE.Raycaster();
 
-        scene.add(new THREE.AmbientLight(0xcbd5e1, 0.5));
-        const dirL = new THREE.DirectionalLight(0xffffff, 1.25);
-        dirL.position.set(6, 12, 12);
+        scene.add(new THREE.AmbientLight(0xcbd5e1, 0.52));
+        const dirL = new THREE.DirectionalLight(0xfff4dc, 1.35);
+        dirL.position.set(19.5, 13.8, 12);
         scene.add(dirL);
 
         const fillL = new THREE.DirectionalLight(0x60a5fa, 0.55);
-        fillL.position.set(-8, -4, -6);
+        fillL.position.set(-10, -5, -6);
         scene.add(fillL);
 
-        // Circular smooth stars (Points with smooth visual glow)
         const starCanvas = document.createElement('canvas');
         starCanvas.width = 32;
         starCanvas.height = 32;
@@ -434,11 +633,11 @@
         rGrad.addColorStop(0.3, 'rgba(255,255,255,0.7)');
         rGrad.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = rGrad;
-        ctx.fillRect(0,0,32,32);
+        ctx.fillRect(0, 0, 32, 32);
         const starTex = new THREE.CanvasTexture(starCanvas);
 
-        starsFar = buildStars(3500, 100, 0.25, 0.85, starTex);
-        starsNear = buildStars(750, 42, 0.45, 0.95, starTex);
+        starsFar = buildStars(4000, 130, 0.28, 0.85, starTex);
+        starsNear = buildStars(900, 55, 0.48, 0.95, starTex);
         scene.add(starsFar, starsNear);
 
         galaxyGroup = new THREE.Group();
@@ -446,7 +645,7 @@
         buildGalaxies(galaxyGroup);
 
         universeGroup = new THREE.Group();
-        universeGroup.visible = false;
+        universeGroup.visible = state.phase === 'unlocked';
         scene.add(universeGroup);
 
         buildSpaceArc(universeGroup);
@@ -455,6 +654,7 @@
         universeGroup.add(astronaut);
       }
 
+      // Build a point-cloud starfield layer
       function buildStars(count, spread, size, opacity, tex) {
         const positions = new Float32Array(count * 3);
         const colors = new Float32Array(count * 3);
@@ -462,27 +662,39 @@
 
         for (let i = 0; i < count; i++) {
           const i3 = i * 3;
-          positions[i3] = (Math.random() - 0.5) * spread * 2;
-          positions[i3 + 1] = (Math.random() - 0.5) * spread * 1.5;
-          positions[i3 + 2] = -10 - Math.random() * spread;
+          positions[i3] = (Math.random() - 0.5) * spread * 2.2;
+          positions[i3 + 1] = (Math.random() - 0.5) * spread * 1.8;
+          positions[i3 + 2] = -12 - Math.random() * spread;
           const c = palette[Math.floor(Math.random() * palette.length)];
-          colors[i3] = c.r; colors[i3+1] = c.g; colors[i3+2] = c.b;
+          colors[i3] = c.r;
+          colors[i3 + 1] = c.g;
+          colors[i3 + 2] = c.b;
         }
 
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        return new THREE.Points(geo, new THREE.PointsMaterial({
-          size, map: tex, vertexColors: true, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false
-        }));
+        return new THREE.Points(
+          geo,
+          new THREE.PointsMaterial({
+            size,
+            map: tex,
+            vertexColors: true,
+            transparent: true,
+            opacity,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
       }
 
+      // Build background spiral galaxy / nebula wisps
       function buildGalaxies(parent) {
-        // Flat, elegant space nebulae planes to depth-render spiral dust
         const size = 512;
         const canvas = document.createElement('canvas');
-        canvas.width = size; canvas.height = size;
+        canvas.width = size;
+        canvas.height = size;
         const ctx = canvas.getContext('2d');
         const grad = ctx.createRadialGradient(256, 256, 4, 256, 256, 240);
         grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
@@ -490,155 +702,813 @@
         grad.addColorStop(0.6, 'rgba(120, 130, 160, 0.1)');
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = grad;
-        ctx.fillRect(0,0,size,size);
+        ctx.fillRect(0, 0, size, size);
 
         ctx.fillStyle = '#cbd5e1';
-        for (let i = 0; i < 400; i++) {
-          const t = i / 400;
+        for (let i = 0; i < 420; i++) {
+          const t = i / 420;
           const radius = 10 + t * 210;
           const a = t * 4.4 + (Math.random() - 0.5) * 0.45;
           const x = 256 + Math.cos(a) * radius;
           const y = 256 + Math.sin(a) * radius;
           ctx.globalAlpha = (1 - t) * (0.1 + Math.random() * 0.2);
-          ctx.beginPath(); ctx.arc(x, y, 1 + (1 - t) * 2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, 1 + (1 - t) * 2, 0, Math.PI * 2);
+          ctx.fill();
         }
         const tex = new THREE.CanvasTexture(canvas);
 
         const nodes = [
-          { pos: [-4.5, -3.2, -14], scale: [9.5, 4.8, 1], z: 0.35, op: 0.45 },
-          { pos: [7.2, 2.5, -16], scale: [4.2, 3, 1], z: -0.2, op: 0.3 }
+          { pos: [-2.2, -3.2, -14.5], scale: [12.5, 6.2, 1], z: 0.35, op: 0.52 },
+          { pos: [-3.4, 3.4, -15.5], scale: [4.2, 2.2, 1], z: -0.18, op: 0.34 },
+          { pos: [6.8, 3.8, -16.0], scale: [4.6, 2.4, 1], z: -0.12, op: 0.34 }
         ];
 
-        nodes.forEach(n => {
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-            map: tex, transparent: true, opacity: n.op, blending: THREE.AdditiveBlending, depthWrite: false
-          }));
-          m.position.set(...n.pos); m.scale.set(...n.scale); m.rotation.z = n.z;
+        nodes.forEach((n) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(1, 1),
+            new THREE.MeshBasicMaterial({
+              map: tex,
+              transparent: true,
+              opacity: n.op,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false
+            })
+          );
+          m.position.set(...n.pos);
+          m.scale.set(...n.scale);
+          m.rotation.z = n.z;
           parent.add(m);
         });
       }
 
+      // Build the sweeping celestial worlds arc with realistic 3D fBM procedural shaders
       function buildSpaceArc(parent) {
+        const sunPos = new THREE.Vector3(19.5, 13.8, -6.5);
+
+        // Create solar starburst lens-flare texture for the Sun
+        const flareCanvas = document.createElement('canvas');
+        flareCanvas.width = 512;
+        flareCanvas.height = 512;
+        const fCtx = flareCanvas.getContext('2d');
+        const cx = 256, cy = 256;
+        const fGrad = fCtx.createRadialGradient(cx, cy, 6, cx, cy, 245);
+        fGrad.addColorStop(0.0, 'rgba(255, 253, 242, 1)');
+        fGrad.addColorStop(0.14, 'rgba(255, 232, 180, 0.9)');
+        fGrad.addColorStop(0.38, 'rgba(255, 190, 110, 0.28)');
+        fGrad.addColorStop(1.0, 'rgba(255, 160, 60, 0.0)');
+        fCtx.fillStyle = fGrad;
+        fCtx.fillRect(0, 0, 512, 512);
+
+        fCtx.save();
+        fCtx.translate(cx, cy);
+        for (let i = 0; i < 12; i++) {
+          fCtx.rotate(Math.PI / 6);
+          const rayLen = i % 2 === 0 ? 248 : 165;
+          const rayGrad = fCtx.createLinearGradient(-rayLen, 0, rayLen, 0);
+          rayGrad.addColorStop(0.0, 'rgba(255, 242, 205, 0)');
+          rayGrad.addColorStop(0.5, i % 2 === 0 ? 'rgba(255, 248, 225, 0.65)' : 'rgba(255, 225, 175, 0.28)');
+          rayGrad.addColorStop(1.0, 'rgba(255, 242, 205, 0)');
+          fCtx.fillStyle = rayGrad;
+          fCtx.fillRect(-rayLen, -2.5, rayLen * 2, 5.0);
+        }
+        fCtx.restore();
+        const sunFlareTex = new THREE.CanvasTexture(flareCanvas);
+
         CELESTIAL_WORLDS.forEach((cfg, idx) => {
           const pivot = new THREE.Group();
           pivot.position.set(...cfg.pos);
           parent.add(pivot);
 
-          // Custom surface texturing
-          const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-          const cx = c.getContext('2d');
-          cx.fillStyle = cfg.color; cx.fillRect(0,0,256,128);
-          cx.fillStyle = '#111827';
-          for (let i = 0; i < 40; i++) {
-            cx.globalAlpha = 0.3;
-            cx.beginPath(); cx.arc(Math.random()*256, Math.random()*128, 4+Math.random()*25, 0, Math.PI*2); cx.fill();
-          }
-          const tex = new THREE.CanvasTexture(c);
+          const typeCode =
+            cfg.type === 'solar' ? 1 :
+            cfg.type === 'magma' ? 2 :
+            cfg.type === 'banded' ? 3 :
+            cfg.type === 'ocean' ? 4 : 0;
 
-          const mainMat = new THREE.MeshPhysicalMaterial({
-            map: tex, roughness: 0.45, metalness: 0.05, clearcoat: 0.3, transparent: true, opacity: 1.0
+          const uniforms = {
+            uTime: { value: 0 },
+            uSeed: { value: cfg.seed },
+            uType: { value: typeCode },
+            uSunDir: { value: sunPos.clone().sub(pivot.position).normalize() },
+            uColPrimary: { value: new THREE.Color(cfg.color) },
+            uColSecondary: { value: new THREE.Color(cfg.secondary) },
+            uColGlow: { value: new THREE.Color(cfg.glow) },
+            uHoverBoost: { value: 1.0 }
+          };
+
+          const mainMat = new THREE.ShaderMaterial({
+            uniforms,
+            transparent: true,
+            vertexShader: /* glsl */ `
+              varying vec3 vNormalWorld;
+              varying vec3 vLocalPos;
+              varying vec3 vViewDir;
+
+              void main() {
+                vLocalPos = position;
+                vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                vNormalWorld = normalize(mat3(modelMatrix) * normal);
+                vViewDir = normalize(cameraPosition - worldPos.xyz);
+                gl_Position = projectionMatrix * viewMatrix * worldPos;
+              }
+            `,
+            fragmentShader: /* glsl */ `
+              varying vec3 vNormalWorld;
+              varying vec3 vLocalPos;
+              varying vec3 vViewDir;
+
+              uniform float uTime;
+              uniform float uSeed;
+              uniform float uType;
+              uniform vec3 uSunDir;
+              uniform vec3 uColPrimary;
+              uniform vec3 uColSecondary;
+              uniform vec3 uColGlow;
+              uniform float uHoverBoost;
+
+              float hash(vec3 p) {
+                p = fract(p * 0.3183099 + 0.1);
+                p *= 17.0;
+                return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+              }
+
+              float noise(vec3 x) {
+                vec3 i = floor(x);
+                vec3 f = fract(x);
+                f = f * f * (3.0 - 2.0 * f);
+                return mix(
+                  mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                      mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                  mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                      mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+                  f.z
+                );
+              }
+
+              float fbm(vec3 p) {
+                float v = 0.0;
+                float a = 0.5;
+                for (int i = 0; i < 4; i++) {
+                  v += a * noise(p);
+                  p = p * 2.12 + vec3(1.7, -1.2, 0.8);
+                  a *= 0.5;
+                }
+                return v;
+              }
+
+              void main() {
+                vec3 dir = normalize(vLocalPos);
+
+                if (uType > 0.5 && uType < 1.5) {
+                  float gran = fbm(dir * 7.5 + vec3(uTime * 0.12));
+                  vec3 solarCol = mix(uColSecondary, uColPrimary, smoothstep(0.25, 0.85, gran));
+                  gl_FragColor = vec4(solarCol * (1.55 * uHoverBoost), 1.0);
+                  return;
+                }
+
+                vec3 samplePos = dir * 3.1 + vec3(uSeed, uTime * 0.035, -uSeed * 0.6);
+                if (uType > 2.5 && uType < 3.5) {
+                  samplePos.y *= 3.8;
+                }
+
+                float n1 = fbm(samplePos);
+                float n2 = fbm(samplePos * 2.5 + vec3(n1 * 1.6));
+                float mixFactor = smoothstep(0.24, 0.78, n1 * 0.62 + n2 * 0.38);
+
+                vec3 albedo = mix(uColSecondary, uColPrimary, mixFactor);
+
+                if (uType > 1.5 && uType < 2.5) {
+                  float fissure = smoothstep(0.64, 0.84, n2);
+                  albedo = mix(albedo, vec3(1.0, 0.45, 0.08), fissure * 0.72);
+                } else {
+                  float wisps = smoothstep(0.60, 0.86, n2);
+                  albedo = mix(albedo, mix(albedo, vec3(1.0), 0.35), wisps * 0.42);
+                }
+
+                float ndotl = max(dot(normalize(vNormalWorld), normalize(uSunDir)), 0.08);
+                vec3 lit = albedo * (ndotl * 1.3 + 0.16);
+
+                float fresnel = pow(1.0 - max(dot(normalize(vNormalWorld), normalize(vViewDir)), 0.0), 3.3);
+                lit += uColGlow * fresnel * (0.85 * uHoverBoost);
+
+                gl_FragColor = vec4(lit, 1.0);
+              }
+            `
           });
+
           const mesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.r, 48, 48), mainMat);
           mesh.userData.worldIdx = idx;
           pivot.add(mesh);
 
-          // Multi-layer glowing overlay for realism
+          if (cfg.id === 'sun') {
+            const flareSprite = new THREE.Sprite(
+              new THREE.SpriteMaterial({
+                map: sunFlareTex,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+              })
+            );
+            flareSprite.scale.set(cfg.r * 9.5, cfg.r * 9.5, 1);
+            pivot.add(flareSprite);
+          }
+
           const atmoMat = new THREE.ShaderMaterial({
-            uniforms: { glowColor: { value: new THREE.Color(cfg.glow) }, intensity: { value: cfg.id === 'sun' ? 1.4 : 0.72 } },
-            vertexShader: `
+            uniforms: {
+              glowColor: { value: new THREE.Color(cfg.glow) },
+              intensity: { value: cfg.id === 'sun' ? 1.55 : 0.82 }
+            },
+            vertexShader: /* glsl */ `
               varying vec3 vNormal;
               void main() {
                 vNormal = normalize(normalMatrix * normal);
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
               }
             `,
-            fragmentShader: `
+            fragmentShader: /* glsl */ `
               uniform vec3 glowColor;
               uniform float intensity;
               varying vec3 vNormal;
               void main() {
-                float r = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
+                float r = pow(0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
                 gl_FragColor = vec4(glowColor, 1.0) * max(0.0, r) * intensity;
               }
             `,
-            side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
+            side: THREE.BackSide,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            depthWrite: false
           });
-          const atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(cfg.r * (cfg.id === 'sun' ? 1.4 : 1.25), 36, 36), atmoMat);
+          const atmoMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(cfg.r * (cfg.id === 'sun' ? 1.45 : 1.24), 36, 36),
+            atmoMat
+          );
           pivot.add(atmoMesh);
 
-          planetMeshes.push({ cfg, pivot, mesh, mainMat, atmoMat, targetScale: 1.0, currentScale: 1.0 });
+          planetMeshes.push({
+            cfg,
+            pivot,
+            mesh,
+            mainMat,
+            atmoMat,
+            targetScale: 1.0,
+            currentScale: 1.0
+          });
         });
       }
 
+      // Build snow-white and onyx-black astronaut figure matching the reference image
       function buildRealisticAstronaut() {
         const astro = new THREE.Group();
-        const matWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
-        const matJoint = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-        const matVisor = new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.05, metalness: 0.95, clearcoat: 1 });
 
-        // High resolution U.S. and Ghana Flag generation
-        const armCanvas = document.createElement('canvas'); armCanvas.width = 128; armCanvas.height = 128;
-        const ac = armCanvas.getContext('2d');
-        ac.fillStyle = '#ffffff'; ac.fillRect(0,0,128,128);
-        // US Flag
-        ac.fillStyle = '#b91c1c'; for (let y = 0; y < 7; y++) ac.fillRect(0, y*7, 54, 3);
-        ac.fillStyle = '#1e3a8a'; ac.fillRect(0, 0, 24, 21);
-        ac.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) ac.fillRect(4 + (i%3)*6, 3 + Math.floor(i/3)*6, 2, 2);
-        // Ghana Flag
-        ac.fillStyle = '#b91c1c'; ac.fillRect(0, 42, 54, 10);
-        ac.fillStyle = '#f59e0b'; ac.fillRect(0, 52, 54, 10);
-        ac.fillStyle = '#047857'; ac.fillRect(0, 62, 54, 10);
-        ac.fillStyle = '#000000'; // Tiny black star
-        ac.beginPath(); ac.moveTo(27, 54); ac.lineTo(29, 59); ac.lineTo(34, 59); ac.lineTo(30, 62); ac.lineTo(32, 67); ac.lineTo(27, 64); ac.lineTo(22, 67); ac.lineTo(24, 62); ac.lineTo(20, 59); ac.lineTo(25, 59); ac.closePath(); ac.fill();
+        // Helper for 3D value noise & fBM so organic suit folds and creases look natural
+        function hash3(x, y, z) {
+          const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
+          return h - Math.floor(h);
+        }
 
-        const armTex = new THREE.CanvasTexture(armCanvas);
+        function noise3(x, y, z) {
+          const ix = Math.floor(x);
+          const iy = Math.floor(y);
+          const iz = Math.floor(z);
+          const fx = x - ix;
+          const fy = y - iy;
+          const fz = z - iz;
+          const ux = fx * fx * (3.0 - 2.0 * fx);
+          const uy = fy * fy * (3.0 - 2.0 * fy);
+          const uz = fz * fz * (3.0 - 2.0 * fz);
 
-        // Torso, Helmet, Visor, Backpack
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.46, 1.2, 24), matWhite);
-        torso.position.y = 0.25; astro.add(torso);
-        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.52, 32, 32), matWhite);
-        helmet.position.set(0, 1.15, 0); astro.add(helmet);
-        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24, -Math.PI*0.4, Math.PI*0.8), matVisor);
-        visor.position.set(0, 1.15, 0.15); visor.rotation.y = Math.PI*0.5; astro.add(visor);
-        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.42), matWhite);
-        pack.position.set(0, 0.35, -0.48); astro.add(pack);
+          const n000 = hash3(ix, iy, iz);
+          const n100 = hash3(ix + 1, iy, iz);
+          const n010 = hash3(ix, iy + 1, iz);
+          const n110 = hash3(ix + 1, iy + 1, iz);
+          const n001 = hash3(ix, iy, iz + 1);
+          const n101 = hash3(ix + 1, iy, iz + 1);
+          const n011 = hash3(ix, iy + 1, iz + 1);
+          const n111 = hash3(ix + 1, iy + 1, iz + 1);
 
-        // Right Arm (Equipped with specific international details)
-        const shoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matWhite);
-        shoulderR.position.set(0.66, 0.65, 0); astro.add(shoulderR);
-        const armRMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, map: armTex });
-        const upperArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 16), armRMat);
-        upperArmR.position.set(0.82, 0.35, 0.08); upperArmR.rotation.set(-0.18, 0, -0.26); astro.add(upperArmR);
-        const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.5, 16), matWhite);
-        forearmR.position.set(0.92, -0.12, 0.24); forearmR.rotation.set(-0.35, 0, -0.12); astro.add(forearmR);
-        const gloveR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), matJoint);
-        gloveR.position.set(0.94, -0.42, 0.32); astro.add(gloveR);
+          const nx00 = n000 + (n100 - n000) * ux;
+          const nx10 = n010 + (n110 - n010) * ux;
+          const nx01 = n001 + (n101 - n001) * ux;
+          const nx11 = n011 + (n111 - n011) * ux;
 
-        // Left Arm, Thighs, Shin, Boots
-        const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matWhite);
-        shoulderL.position.set(-0.66, 0.65, 0); astro.add(shoulderL);
-        const upperArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 16), matWhite);
-        upperArmL.position.set(-0.82, 0.35, 0.08); upperArmL.rotation.set(-0.18, 0, 0.26); astro.add(upperArmL);
-        const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.5, 16), matWhite);
-        forearmL.position.set(-0.92, -0.12, 0.24); forearmL.rotation.set(-0.35, 0, 0.12); astro.add(forearmL);
-        const gloveL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), matJoint);
-        gloveL.position.set(-0.94, -0.42, 0.32); astro.add(gloveL);
+          const nxy0 = nx00 + (nx10 - nx00) * uy;
+          const nxy1 = nx01 + (nx11 - nx01) * uy;
 
-        [-1, 1].forEach((side, idx) => {
-          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 16), matWhite);
-          thigh.position.set(side * 0.26, -0.6, idx === 0 ? 0.08 : -0.04);
-          thigh.rotation.x = idx === 0 ? -0.16 : 0.06; astro.add(thigh);
-          const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.62, 16), matWhite);
-          shin.position.set(side * 0.26, -1.16, idx === 0 ? 0.14 : -0.08);
-          shin.rotation.x = idx === 0 ? 0.12 : 0.22; astro.add(shin);
-          const boot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.4), matJoint);
-          boot.position.set(side * 0.26, -1.5, idx === 0 ? 0.18 : -0.02); astro.add(boot);
+          return nxy0 + (nxy1 - nxy0) * uz;
+        }
+
+        function fbm3(x, y, z) {
+          let sum = 0;
+          let amp = 0.5;
+          let freq = 1.0;
+          for (let i = 0; i < 4; i++) {
+            sum += amp * noise3(x * freq, y * freq, z * freq);
+            freq *= 2.07;
+            amp *= 0.5;
+          }
+          return sum;
+        }
+
+        // Deform a geometry along a curve/axis with anatomical taper and fabric wrinkle displacement
+        function sculptOrganicLimb(geometry, options) {
+          const {
+            length = 0.6,
+            rTop = 0.2,
+            rMid = 0.19,
+            rBot = 0.16,
+            bendX = 0,
+            bendZ = 0,
+            wrinkleAmp = 0.012,
+            wrinkleFreq = 9.0,
+            seed = 1.0
+          } = options;
+
+          const pos = geometry.attributes.position;
+          const v = new THREE.Vector3();
+
+          for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i);
+            // Map y in [-length/2, length/2] -> t in [0, 1] from bottom to top
+            const t = THREE.MathUtils.clamp((v.y + length * 0.5) / length, 0, 1);
+
+            // Smooth bell-like profile through top, mid, and bottom radii
+            const bell = Math.sin(t * Math.PI);
+            const baseR =
+              THREE.MathUtils.lerp(rBot, rTop, t) +
+              (rMid - (rBot + rTop) * 0.5) * bell;
+
+            const currentR = Math.hypot(v.x, v.z);
+            const radialScale = currentR > 0.0001 ? baseR / currentR : 1.0;
+
+            const crease =
+              (fbm3(v.x * wrinkleFreq + seed, t * wrinkleFreq * 1.3, v.z * wrinkleFreq - seed) - 0.5) *
+              2.0 *
+              wrinkleAmp *
+              (0.35 + 0.65 * bell);
+
+            const nx = currentR > 0.0001 ? v.x / currentR : 0;
+            const nz = currentR > 0.0001 ? v.z / currentR : 0;
+
+            v.x = v.x * radialScale + nx * crease + bendX * Math.pow(1.0 - t, 1.5);
+            v.z = v.z * radialScale + nz * crease + bendZ * Math.pow(1.0 - t, 1.5);
+
+            pos.setXYZ(i, v.x, v.y, v.z);
+          }
+
+          pos.needsUpdate = true;
+          geometry.computeVertexNormals();
+          return geometry;
+        }
+
+        // Generate a procedural fabric micro-weave bump texture for realistic suit cloth
+        function createFabricBumpTexture(baseVal, contrast, repeatX, repeatY) {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 256;
+          const ctx = c.getContext('2d');
+          const img = ctx.createImageData(256, 256);
+          const data = img.data;
+
+          for (let y = 0; y < 256; y++) {
+            for (let x = 0; x < 256; x++) {
+              const weave =
+                Math.sin(x * 0.85) * Math.cos(y * 0.85) * 0.25 +
+                (fbm3(x * 0.045, y * 0.045, 2.3) - 0.5) * 0.75;
+              const val = THREE.MathUtils.clamp(
+                Math.round((baseVal + weave * contrast) * 255),
+                0,
+                255
+              );
+              const idx = (y * 256 + x) * 4;
+              data[idx] = val;
+              data[idx + 1] = val;
+              data[idx + 2] = val;
+              data[idx + 3] = 255;
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX, repeatY);
+          return tex;
+        }
+
+        const suitBumpTex = createFabricBumpTexture(0.55, 0.35, 6, 6);
+        const softPackBumpTex = createFabricBumpTexture(0.5, 0.55, 8, 8);
+        const onyxBumpTex = createFabricBumpTexture(0.45, 0.25, 10, 10);
+
+        // Snow-white matte suit & onyx-black satin/fabric trim materials
+        const matSnowWhite = new THREE.MeshStandardMaterial({
+          color: 0xf8fafc,
+          roughness: 0.56,
+          metalness: 0.03,
+          bumpMap: suitBumpTex,
+          bumpScale: 0.012
+        });
+        const matSoftPack = new THREE.MeshStandardMaterial({
+          color: 0xf7f9fc,
+          roughness: 0.78,
+          metalness: 0.01,
+          bumpMap: softPackBumpTex,
+          bumpScale: 0.025
+        });
+        const matOnyx = new THREE.MeshStandardMaterial({
+          color: 0x0b0d12,
+          roughness: 0.42,
+          metalness: 0.22,
+          bumpMap: onyxBumpTex,
+          bumpScale: 0.008
+        });
+        const matVisor = new THREE.MeshPhysicalMaterial({
+          color: 0x040609,
+          roughness: 0.05,
+          metalness: 0.9,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          reflectivity: 1.0
         });
 
-        astro.scale.setScalar(1.05);
+        // Chest emblem canvas: bold "E" in Montserrat style
+        const chestCanvas = document.createElement('canvas');
+        chestCanvas.width = 256;
+        chestCanvas.height = 128;
+        const cc = chestCanvas.getContext('2d');
+        cc.clearRect(0, 0, 256, 128);
+        cc.fillStyle = '#1e3a5f';
+        cc.font = '800 84px Montserrat, sans-serif';
+        cc.textAlign = 'center';
+        cc.textBaseline = 'middle';
+        cc.fillText('E', 128, 68);
+        const chestTex = new THREE.CanvasTexture(chestCanvas);
+        chestTex.needsUpdate = true;
+
+        // Arm patch canvas: US flag (top) and Ghana flag with black star (bottom) on snow-white sleeve
+        const armCanvas = document.createElement('canvas');
+        armCanvas.width = 256;
+        armCanvas.height = 256;
+        const ac = armCanvas.getContext('2d');
+        ac.fillStyle = '#f8fafc';
+        ac.fillRect(0, 0, 256, 256);
+
+        // US Flag patch
+        const px = 152, py = 56, pw = 76, ph = 46;
+        ac.fillStyle = '#b91c1c';
+        for (let i = 0; i < 7; i++) {
+          ac.fillRect(px, py + i * (ph / 7), pw, ph / 13);
+        }
+        ac.fillStyle = '#ffffff';
+        for (let i = 1; i < 6; i += 2) {
+          ac.fillRect(px, py + i * (ph / 7), pw, ph / 13);
+        }
+        ac.fillStyle = '#1e3a8a';
+        ac.fillRect(px, py, pw * 0.42, ph * 0.54);
+        ac.fillStyle = '#ffffff';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 4; c++) {
+            ac.fillRect(px + 5 + c * 7, py + 4 + r * 7, 2.5, 2.5);
+          }
+        }
+
+        // Ghana Flag patch
+        const gy = 114;
+        ac.fillStyle = '#b91c1c';
+        ac.fillRect(px, gy, pw, ph / 3);
+        ac.fillStyle = '#eab308';
+        ac.fillRect(px, gy + ph / 3, pw, ph / 3);
+        ac.fillStyle = '#047857';
+        ac.fillRect(px, gy + (2 * ph) / 3, pw, ph / 3);
+        // Black star in center of Ghana flag
+        ac.fillStyle = '#090b10';
+        const scx = px + pw / 2;
+        const scy = gy + ph / 2;
+        const sr = 7.5;
+        ac.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? sr : sr * 0.42;
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const sx = scx + Math.cos(ang) * rad;
+          const sy = scy + Math.sin(ang) * rad;
+          if (i === 0) ac.moveTo(sx, sy);
+          else ac.lineTo(sx, sy);
+        }
+        ac.closePath();
+        ac.fill();
+
+        const armTex = new THREE.CanvasTexture(armCanvas);
+        armTex.needsUpdate = true;
+
+        // Helmet shell, onyx neck ring & curved dark reflective visor
+        const helmetGroup = new THREE.Group();
+        helmetGroup.position.set(0, 1.18, 0.03);
+
+        const helmetGeo = new THREE.SphereGeometry(0.51, 48, 48);
+        const hPos = helmetGeo.attributes.position;
+        const hv = new THREE.Vector3();
+        for (let i = 0; i < hPos.count; i++) {
+          hv.fromBufferAttribute(hPos, i);
+          const n = (fbm3(hv.x * 5.5, hv.y * 5.5, hv.z * 5.5) - 0.5) * 0.008;
+          // Taper slightly near base to seat cleanly in neck ring
+          const baseTaper = hv.y < -0.25 ? 1.0 - (-0.25 - hv.y) * 0.28 : 1.0;
+          hv.x = hv.x * 0.98 * baseTaper + hv.x * n;
+          hv.y = hv.y * 1.03 + hv.y * n;
+          hv.z = hv.z * 1.05 * baseTaper + hv.z * n;
+          hPos.setXYZ(i, hv.x, hv.y, hv.z);
+        }
+        hPos.needsUpdate = true;
+        helmetGeo.computeVertexNormals();
+        helmetGroup.add(new THREE.Mesh(helmetGeo, matSnowWhite));
+
+        const visor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.43, 40, 32, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.14, Math.PI * 0.72),
+          matVisor
+        );
+        visor.position.set(0, -0.02, 0.145);
+        visor.rotation.y = Math.PI * 0.5;
+        helmetGroup.add(visor);
+
+        const visorTrim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.415, 0.022, 20, 48),
+          matOnyx
+        );
+        visorTrim.position.set(0, -0.02, 0.155);
+        visorTrim.scale.set(0.96, 1.06, 1.0);
+        helmetGroup.add(visorTrim);
+
+        const neckRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.41, 0.052, 20, 44),
+          matOnyx
+        );
+        neckRing.rotation.x = Math.PI / 2;
+        neckRing.position.set(0, -0.47, 0.01);
+        helmetGroup.add(neckRing);
+        astro.add(helmetGroup);
+
+        // Sculpted continuous snow-white torso & chest plate with "E" logo
+        const torsoGroup = new THREE.Group();
+        torsoGroup.position.set(0, 0.24, 0);
+
+        const torsoGeo = new THREE.SphereGeometry(0.56, 48, 48);
+        const tPos = torsoGeo.attributes.position;
+        const tv = new THREE.Vector3();
+        for (let i = 0; i < tPos.count; i++) {
+          tv.fromBufferAttribute(tPos, i);
+          // Elongate vertically into a continuous anatomical torso + waist + hip contour
+          let y = tv.y * 1.24;
+          const tNorm = THREE.MathUtils.clamp((y + 0.68) / 1.36, 0, 1);
+
+          // Broaden chest & shoulders (tNorm ~ 0.72), taper waist (tNorm ~ 0.42), curve hips (tNorm ~ 0.15)
+          const chestFlare = Math.exp(-Math.pow((tNorm - 0.72) / 0.22, 2.0)) * 0.22;
+          const waistPull = -Math.exp(-Math.pow((tNorm - 0.42) / 0.18, 2.0)) * 0.16;
+          const hipCurve = Math.exp(-Math.pow((tNorm - 0.16) / 0.2, 2.0)) * 0.12;
+
+          const fold =
+            (fbm3(tv.x * 6.5, y * 7.5 + 1.4, tv.z * 6.5) - 0.5) * 0.022;
+
+          const widthScale = 0.96 + chestFlare + waistPull + hipCurve + fold;
+          const depthScale = 0.72 + chestFlare * 0.65 + hipCurve * 0.55 + fold;
+
+          tv.x = tv.x * widthScale;
+          tv.y = y + fold * 0.4;
+          tv.z = tv.z * depthScale;
+          tPos.setXYZ(i, tv.x, tv.y, tv.z);
+        }
+        tPos.needsUpdate = true;
+        torsoGeo.computeVertexNormals();
+        torsoGroup.add(new THREE.Mesh(torsoGeo, matSnowWhite));
+
+        // Curved chest plate decal with Montserrat "E" conforming to chest curvature
+        const chestPlateGeo = new THREE.SphereGeometry(
+          0.425,
+          24,
+          16,
+          -0.55,
+          1.1,
+          Math.PI * 0.5 - 0.26,
+          0.52
+        );
+        const chestPlate = new THREE.Mesh(
+          chestPlateGeo,
+          new THREE.MeshBasicMaterial({
+            map: chestTex,
+            transparent: true,
+            depthWrite: false
+          })
+        );
+        chestPlate.position.set(0, 0.26, -0.02);
+        torsoGroup.add(chestPlate);
+
+        // Soft quilted snow-white backpack (PLSS) with organic pillowed contours
+        const packGroup = new THREE.Group();
+        packGroup.position.set(0, 0.14, -0.44);
+
+        const packGeo = new THREE.SphereGeometry(0.52, 40, 40);
+        const pPos = packGeo.attributes.position;
+        const pv = new THREE.Vector3();
+        for (let i = 0; i < pPos.count; i++) {
+          pv.fromBufferAttribute(pPos, i);
+          const quilt =
+            Math.sin(pv.x * 16.0) * Math.sin(pv.y * 14.0) * 0.012 +
+            (fbm3(pv.x * 5.0, pv.y * 5.0, pv.z * 5.0) - 0.5) * 0.025;
+          pv.x = pv.x * 0.82 + pv.x * quilt;
+          pv.y = pv.y * 1.05 + pv.y * quilt;
+          pv.z = pv.z * 0.42 + (pv.z < 0 ? quilt * 1.2 : quilt * 0.4);
+          pPos.setXYZ(i, pv.x, pv.y, pv.z);
+        }
+        pPos.needsUpdate = true;
+        packGeo.computeVertexNormals();
+        packGroup.add(new THREE.Mesh(packGeo, matSoftPack));
+        torsoGroup.add(packGroup);
+
+        astro.add(torsoGroup);
+
+        // Helper to build a continuous sculpted arm + snow-white elbow + onyx cuff + articulated hand
+        function createArm(side) {
+          const armGroup = new THREE.Group();
+          const armPivot = new THREE.Group();
+          armPivot.position.set(side * 0.56, 0.62, 0.02);
+          armPivot.rotation.set(-0.14, 0, -side * 0.22);
+
+          // Continuous sculpted upper-to-forearm sleeve with natural elbow bend & fabric creases
+          const sleeveGeo = sculptOrganicLimb(
+            new THREE.CylinderGeometry(0.19, 0.14, 1.05, 32, 48, false),
+            {
+              length: 1.05,
+              rTop: 0.195,
+              rMid: 0.162,
+              rBot: 0.128,
+              bendX: -side * 0.04,
+              bendZ: 0.11,
+              wrinkleAmp: 0.014,
+              wrinkleFreq: 8.5,
+              seed: side * 3.1
+            }
+          );
+
+          const sleeveMat =
+            side === -1
+              ? new THREE.MeshStandardMaterial({
+                  color: 0xf8fafc,
+                  roughness: 0.56,
+                  metalness: 0.03,
+                  bumpMap: suitBumpTex,
+                  bumpScale: 0.012,
+                  map: armTex
+                })
+              : matSnowWhite;
+
+          const sleeveMesh = new THREE.Mesh(sleeveGeo, sleeveMat);
+          sleeveMesh.position.set(0, -0.5, 0.04);
+          sleeveMesh.rotation.x = -0.14;
+          armPivot.add(sleeveMesh);
+
+          // Smooth snow-white elbow contour blended into sleeve
+          const elbowContour = sculptOrganicLimb(
+            new THREE.SphereGeometry(0.156, 24, 24),
+            {
+              length: 0.312,
+              rTop: 0.156,
+              rMid: 0.162,
+              rBot: 0.144,
+              wrinkleAmp: 0.008,
+              wrinkleFreq: 10.0,
+              seed: side * 5.7
+            }
+          );
+          const elbowMesh = new THREE.Mesh(elbowContour, matSnowWhite);
+          elbowMesh.position.set(0, -0.52, 0.06);
+          armPivot.add(elbowMesh);
+
+          // Onyx-black wrist cuff band
+          const cuff = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.128, 0.132, 0.065, 28),
+            matOnyx
+          );
+          cuff.position.set(0, -1.01, 0.12);
+          cuff.rotation.x = -0.22;
+          armPivot.add(cuff);
+
+          // Sculpted glove palm + curved natural fingers
+          const palmGeo = sculptOrganicLimb(
+            new THREE.BoxGeometry(0.15, 0.16, 0.11, 12, 12, 12),
+            {
+              length: 0.16,
+              rTop: 0.12,
+              rMid: 0.115,
+              rBot: 0.105,
+              wrinkleAmp: 0.006,
+              wrinkleFreq: 12.0,
+              seed: side * 8.2
+            }
+          );
+          const palm = new THREE.Mesh(palmGeo, matSnowWhite);
+          palm.position.set(side * 0.01, -1.11, 0.15);
+          palm.rotation.x = -0.18;
+          armPivot.add(palm);
+
+          for (let f = 0; f < 4; f++) {
+            const fingerGeo = sculptOrganicLimb(
+              new THREE.CylinderGeometry(0.022, 0.017, 0.12, 12, 12),
+              {
+                length: 0.12,
+                rTop: 0.022,
+                rMid: 0.02,
+                rBot: 0.016,
+                bendZ: 0.022,
+                wrinkleAmp: 0.003,
+                wrinkleFreq: 14.0,
+                seed: f * 1.9 + side
+              }
+            );
+            const finger = new THREE.Mesh(fingerGeo, matSnowWhite);
+            finger.position.set(
+              (f - 1.5) * 0.032,
+              -1.22 - Math.abs(f - 1.5) * 0.008,
+              0.17 + f * 0.004
+            );
+            finger.rotation.set(0.24, 0, -side * 0.1);
+            armPivot.add(finger);
+          }
+
+          armGroup.add(armPivot);
+          return armGroup;
+        }
+
+        // Right arm (viewer's left) and Left arm (viewer's right with US & Ghana patches)
+        astro.add(createArm(1));
+        astro.add(createArm(-1));
+
+        // Floating zero-G legs sculpted as continuous anatomical forms with onyx knee & sole accents
+        const legSpecs = [
+          { side: -1, hipZ: 0.02, rotX: -0.14, footZ: 0.18, footY: -1.56 },
+          { side: 1, hipZ: -0.02, rotX: -0.04, footZ: 0.06, footY: -1.64 }
+        ];
+
+        legSpecs.forEach((leg, idx) => {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(leg.side * 0.25, -0.45, leg.hipZ);
+          legPivot.rotation.x = leg.rotX;
+
+          // Continuous sculpted leg from hip through thigh, knee, and calf
+          const legGeo = sculptOrganicLimb(
+            new THREE.CylinderGeometry(0.22, 0.145, 1.12, 36, 56, false),
+            {
+              length: 1.12,
+              rTop: 0.22,
+              rMid: 0.175,
+              rBot: 0.145,
+              bendZ: 0.06,
+              wrinkleAmp: 0.016,
+              wrinkleFreq: 7.8,
+              seed: idx * 4.3 + 2.1
+            }
+          );
+          const legMesh = new THREE.Mesh(legGeo, matSnowWhite);
+          legMesh.position.set(0, -0.54, 0.02);
+          legPivot.add(legMesh);
+
+          // Onyx-black contoured knee wrap
+          const kneeAccent = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.178, 0.172, 0.095, 28),
+            matOnyx
+          );
+          kneeAccent.position.set(0, -0.56, 0.03);
+          legPivot.add(kneeAccent);
+
+          // Sculpted zero-G boot upper + onyx-black sole
+          const bootGeo = sculptOrganicLimb(
+            new THREE.BoxGeometry(0.22, 0.15, 0.36, 16, 12, 20),
+            {
+              length: 0.15,
+              rTop: 0.14,
+              rMid: 0.135,
+              rBot: 0.125,
+              wrinkleAmp: 0.008,
+              wrinkleFreq: 10.0,
+              seed: idx * 6.7 + 1.1
+            }
+          );
+          const bootUpper = new THREE.Mesh(bootGeo, matSnowWhite);
+          bootUpper.position.set(0, -1.12, 0.09);
+          legPivot.add(bootUpper);
+
+          const bootSole = new THREE.Mesh(
+            new THREE.BoxGeometry(0.23, 0.05, 0.38),
+            matOnyx
+          );
+          bootSole.position.set(0, -1.21, 0.09);
+          legPivot.add(bootSole);
+
+          astro.add(legPivot);
+        });
+
+        astro.scale.setScalar(1.08);
         return astro;
       }
 
+      // Transition from shrouded fog state to red moon state
       function initiateUnshroud() {
         if (state.phase !== 'shrouded') return;
         AudioEngine.playClear();
@@ -648,53 +1518,87 @@
         overlayRedMoon.classList.remove('layer-hidden');
       }
 
+      // Open the spatial gate and reveal the 3D universe
       function openSpatialGate() {
         if (state.phase !== 'redmoon') return;
         AudioEngine.playGateChime();
         state.phase = 'unlocked';
         fogVeil.style.opacity = '0';
         overlayRedMoon.classList.add('layer-hidden');
-        universeGroup.visible = true;
+        if (universeGroup) {
+          universeGroup.visible = true;
+        }
         btnSfxToggle.classList.remove('opacity-0');
       }
 
+      // Reset experience back to the initial fog shroud
       function triggerReplay() {
         state.phase = 'shrouded';
-        universeGroup.visible = false;
+        if (universeGroup) {
+          universeGroup.visible = false;
+        }
         fogVeil.style.opacity = '1';
         overlayRedMoon.classList.add('layer-hidden');
         overlayFogClear.classList.remove('layer-hidden');
         btnSfxToggle.classList.add('opacity-0');
         state.targetScroll = 0;
+        closeSunStoriesHub();
       }
 
+      // Normalize pointer coordinates into Three.js NDC space
       function onPointerInteraction(clientX, clientY) {
+        if (!renderer || !renderer.domElement) return;
         const rect = renderer.domElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         state.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         state.pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       }
 
+      // Detect clicks on celestial worlds and open their linked destination or Sun hub
       function handleHitDetection() {
-        if (state.phase !== 'unlocked') return;
+        if (state.phase !== 'unlocked' || !raycaster || !camera) return;
         raycaster.setFromCamera(state.pointerNDC, camera);
-        const hits = raycaster.intersectObjects(planetMeshes.map(p => p.mesh), false);
+        const hits = raycaster.intersectObjects(
+          planetMeshes.map((p) => p.mesh),
+          false
+        );
         if (hits.length > 0) {
           const node = planetMeshes[hits[0].object.userData.worldIdx];
-          AudioEngine.playSelect();
-          window.open(node.cfg.playlist, '_blank');
+          if (node) {
+            AudioEngine.playSelect();
+            if (node.cfg.id === 'sun') {
+              openSunStoriesHub();
+              return;
+            }
+            window.open(node.cfg.playlist, '_blank', 'noopener,noreferrer');
+          }
         }
       }
 
+      // Open the WordPress Stories & Shoppable modal for the Sun globe
+      function openSunStoriesHub() {
+        if (!sunStoriesModal) return;
+        sunStoriesModal.classList.remove('layer-hidden');
+      }
+
+      // Close the Sun globe modal
+      function closeSunStoriesHub() {
+        if (!sunStoriesModal) return;
+        sunStoriesModal.classList.add('layer-hidden');
+      }
+
+      // Main animation loop for camera pan, starfields, astronaut, and planets
       function animate() {
         requestAnimationFrame(animate);
+        if (!renderer || !scene || !camera) return;
+
         const now = performance.now();
-        const dt = Math.min(0.04, (now - state.time) / 1000);
+        const dt = Math.min(0.04, Math.max(0.001, (now - state.time) / 1000));
         state.time = now;
 
-        starsFar.rotation.z += dt * 0.003;
-        starsNear.rotation.z -= dt * 0.005;
+        if (starsFar) starsFar.rotation.z += dt * 0.003;
+        if (starsNear) starsNear.rotation.z -= dt * 0.005;
 
-        // Smooth camera updates based on state and scroll pan (for Earth and Naomi)
         state.currentScroll += (state.targetScroll - state.currentScroll) * 0.07;
         state.camPosTarget.y = state.currentScroll;
         state.camLookTarget.y = state.currentScroll;
@@ -702,7 +1606,6 @@
         state.camPos.lerp(state.camPosTarget, 0.065);
         state.camLook.lerp(state.camLookTarget, 0.065);
 
-        // Soft device depth / parallax drift
         camera.position.set(
           state.camPos.x + state.pointerNDC.x * 0.45,
           state.camPos.y + state.pointerNDC.y * 0.25,
@@ -710,15 +1613,21 @@
         );
         camera.lookAt(state.camLook);
 
-        if (universeGroup.visible) {
-          // Micro zero-G sway for our space assets & astronaut
-          astronaut.position.y = -1.35 + Math.sin(now * 0.0012) * 0.09;
-          astronaut.rotation.y = state.pointerNDC.x * 0.16 + Math.sin(now * 0.0006) * 0.04;
+        if (universeGroup && universeGroup.visible) {
+          if (astronaut) {
+            astronaut.position.y = -1.35 + Math.sin(now * 0.0012) * 0.09;
+            astronaut.rotation.y = state.pointerNDC.x * 0.16 + Math.sin(now * 0.0006) * 0.04;
+          }
 
           let currentHover = -1;
-          raycaster.setFromCamera(state.pointerNDC, camera);
-          const hits = raycaster.intersectObjects(planetMeshes.map(p => p.mesh), false);
-          if (hits.length > 0) currentHover = hits[0].object.userData.worldIdx;
+          if (raycaster) {
+            raycaster.setFromCamera(state.pointerNDC, camera);
+            const hits = raycaster.intersectObjects(
+              planetMeshes.map((p) => p.mesh),
+              false
+            );
+            if (hits.length > 0) currentHover = hits[0].object.userData.worldIdx;
+          }
 
           if (currentHover !== -1 && currentHover !== lastHoverIdx) AudioEngine.playHover();
           lastHoverIdx = currentHover;
@@ -730,42 +1639,92 @@
             p.pivot.scale.setScalar(p.currentScale);
             p.pivot.position.y = p.cfg.pos[1] + Math.sin(now * 0.0008 + idx) * 0.05;
             p.mesh.rotation.y += dt * 0.16;
-            p.atmoMat.uniforms.intensity.value = (p.cfg.id === 'sun' ? 1.4 : 0.72) * (isHover ? 1.4 : 1.0);
+            p.mainMat.uniforms.uTime.value = now * 0.001;
+            p.mainMat.uniforms.uHoverBoost.value = isHover ? 1.35 : 1.0;
+            p.atmoMat.uniforms.intensity.value =
+              (p.cfg.id === 'sun' ? 1.55 : 0.82) * (isHover ? 1.4 : 1.0);
           });
         }
 
         renderer.render(scene, camera);
       }
 
-      // Responsive Input Listeners & Adaptive Sizing
+      // Event Listeners
       window.addEventListener('resize', updateViewportSizing);
 
       hitboxClearFog.addEventListener('click', initiateUnshroud);
       btnActivateGate.addEventListener('click', openSpatialGate);
 
-      stageEl.addEventListener('pointermove', e => onPointerInteraction(e.clientX, e.clientY));
-      stageEl.addEventListener('click', e => {
+      stageEl.addEventListener('pointermove', (e) => onPointerInteraction(e.clientX, e.clientY));
+      stageEl.addEventListener('click', (e) => {
         if (e.target.closest('button') || e.target.closest('a') || e.target.closest('#merch-drawer')) return;
         handleHitDetection();
       });
 
-      // Smooth vertical camera panning mapping to mouse wheels, trackpads & drag touch
       let startTouchY = 0;
-      window.addEventListener('wheel', e => {
-        if (state.phase !== 'unlocked') return;
-        state.targetScroll = Math.max(-11.5, Math.min(9.5, state.targetScroll - e.deltaY * 0.008));
-      }, { passive: true });
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (state.phase !== 'unlocked') return;
+          state.targetScroll = Math.max(
+            -17.0,
+            Math.min(39.0, state.targetScroll - e.deltaY * 0.008)
+          );
+        },
+        { passive: true }
+      );
 
-      window.addEventListener('touchstart', e => {
-        startTouchY = e.touches[0].clientY;
-      }, { passive: true });
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches.length > 0) {
+            startTouchY = e.touches[0].clientY;
+            onPointerInteraction(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
 
-      window.addEventListener('touchmove', e => {
-        if (state.phase !== 'unlocked') return;
-        const deltaY = e.touches[0].clientY - startTouchY;
-        startTouchY = e.touches[0].clientY;
-        state.targetScroll = Math.max(-11.5, Math.min(9.5, state.targetScroll + deltaY * 0.035));
-      }, { passive: true });
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.phase !== 'unlocked' || !e.touches || e.touches.length === 0) return;
+          const deltaY = e.touches[0].clientY - startTouchY;
+          startTouchY = e.touches[0].clientY;
+          onPointerInteraction(e.touches[0].clientX, e.touches[0].clientY);
+          state.targetScroll = Math.max(
+            -17.0,
+            Math.min(39.0, state.targetScroll + deltaY * 0.035)
+          );
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches.length > 0) {
+            startTouchY = e.touches[0].clientY;
+            onPointerInteraction(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (state.phase !== 'unlocked' || !e.touches || e.touches.length === 0) return;
+          const deltaY = e.touches[0].clientY - startTouchY;
+          startTouchY = e.touches[0].clientY;
+          onPointerInteraction(e.touches[0].clientX, e.touches[0].clientY);
+          state.targetScroll = Math.max(
+            -17.0,
+            Math.min(27.5, state.targetScroll + deltaY * 0.035)
+          );
+        },
+        { passive: true }
+      );
 
       btnSfxToggle.addEventListener('click', () => {
         const isMuted = AudioEngine.toggle();
@@ -779,14 +1738,30 @@
         merchDrawer.style.transform = 'translateX(100%)';
       });
 
-      window.addEventListener('keydown', e => {
-        if (e.key === 'r') triggerReplay();
+      if (btnCloseSunModal) {
+        btnCloseSunModal.addEventListener('click', closeSunStoriesHub);
+      }
+      if (sunStoriesModal) {
+        sunStoriesModal.addEventListener('click', (e) => {
+          if (e.target === sunStoriesModal) {
+            closeSunStoriesHub();
+          }
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R') triggerReplay();
+        if (e.key === 'Escape') closeSunStoriesHub();
       });
 
       window.addEventListener('load', () => {
-        initThree();
-        state.time = performance.now();
-        animate();
+        try {
+          initThree();
+          state.time = performance.now();
+          animate();
+        } catch (err) {
+          console.error('Failed to initialize 3D universe:', err);
+        }
       });
     })();
   </script>
